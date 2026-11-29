@@ -14,14 +14,14 @@ Outfits (Look numbers match the storyboard):
 
 ## Scene 1: Museum, the opening (late night, Look 1)
 
-**1-1 The ribbon** (25mm, POV)
+**1-1 The ribbon** (16mm, wide POV)
 > POV standing in front of tall double doors of a grand museum at night, a thick red ribbon with a bow stretched across them, warm light glowing through the gap. No people.
 
 **1-2 Into the room** (16mm, wide POV)
 > Wide POV entering a quiet late-night gallery: polished floor, spotlights, framed party photos on both walls. Oyin (Look 1) waits in the centre at a distance, clipboard in hand, composed, not smiling.
 
-**1-3 Welcome** (50mm, medium close-up)
-> Medium close-up of Oyin (Look 1) in the gallery, looking straight into the lens, clipboard held at her chest, cool spotlight from above, poised and confident.
+**1-3 Welcome** (25mm, medium)
+> Medium shot of Oyin (Look 1) in the gallery, the room visible around her, looking straight into the lens, clipboard held at her chest, cool spotlight from above, poised and confident.
 
 **1-4 Follow me** (25mm, POV walking)
 > POV following Oyin (Look 1) from behind as she walks through the gallery, framed photos on both walls, spotlights, polished floor reflections.
@@ -35,12 +35,12 @@ Outfits (Look numbers match the storyboard):
 **1-7 More than just bingo** (25mm, medium-wide)
 > Oyin (Look 1) standing between a gold-framed painting of a bold "B&B" logo on the wall and a glass display case holding an open book. Museum at night, spotlights.
 
-**1-8 The curtains** (25mm, POV push through)
+**1-8 The curtains** (16mm, POV push through)
 > POV as Oyin (Look 1) draws open heavy red velvet curtains, warm colourful party light spilling through the gap.
 
 ## Scene 2: Paint and sip (Look 2)
 
-**2-1 At the easel** (25mm, POV)
+**2-1 At the easel** (16mm, POV)
 > POV at a painting easel in the foreground, beside Oyin (Look 2) and two friends at a paint-and-sip event, glasses of wine and small gift bags on the table, brunch plates being passed around behind them, warm lively light.
 
 **2-2 Clink** (50mm, medium close-up)
@@ -65,7 +65,7 @@ Outfits (Look numbers match the storyboard):
 **4-2 Friendly competition** (25mm, medium)
 > Oyin (Look 4) at the head of a bowling lane, ball raised, looking back over her shoulder straight into the lens, neon lights, B&B sticker on her cheek.
 
-**4-3 Strike** (25mm, POV)
+**4-3 Strike** (16mm, POV)
 > POV from behind Oyin (Look 4) mid-follow-through at a bowling lane, pins scattering in the distance, a big glowing overhead screen showing "STRIKE!", party atmosphere.
 
 **4-4 The group** (16mm, wide)
@@ -79,5 +79,5 @@ Outfits (Look numbers match the storyboard):
 **5-2 The prizes** (50mm, medium close-up)
 > Medium close-up of Oyin (Look 1) in the gallery, smiling and winking into the lens, spotlight, playful.
 
-**5-3 The door opens** (25mm, POV)
+**5-3 The door opens** (50mm, POV push in)
 > POV as the gallery door opens a crack, golden light spilling out, an oversized novelty cheque visible inside.

@@ -129,7 +129,7 @@ button:focus-visible,.tab:focus-visible,.thumb:focus-visible{outline:2px solid v
   <div class="facts">
     <div><span class="lbl">Runtime</span><b>About 35s</b></div>
     <div><span class="lbl">Camera</span><b>POV throughout</b></div>
-    <div><span class="lbl">Lens kit</span><b>16 · 25 · 50mm</b></div>
+    <div><span class="lbl">Lens plan</span><b>16 opens a world · 25 with Oyin · 50 one-liners</b></div>
     <div><span class="lbl">Rig</span><b>Gimbal in the museum · handheld at the events</b></div>
     <div><span class="lbl">Shoot</span><b>Two days (dates TBC)</b></div>
     <div><span class="lbl">Cast</span><b>Oyin · her girls · dodgeball friend · bowling friends</b></div>
@@ -331,6 +331,30 @@ const SUBJECTS = [
      notes:[["On screen","B&B, Better Than Before. First event [date]. A Bingo n Beats experience."],["Check","First event date to confirm."]]}
   ]}
 ];
+/* ---------- Lens plan: 16mm = a world opens up, 25mm = with Oyin, 50mm = one-liners and details ---------- */
+const LENS = {
+  "1.1":["16mm · wide POV, centred","The doors loom and the symmetry feels grand. Same lens as 1.2, so the step through is one continuous move."],
+  "1.2":["16mm · wide POV","The reveal: the whole room, both walls of B&B moments and Oyin small in the middle of the space she owns."],
+  "1.3":["25mm · medium, POV","Closest to the human eye, so her welcome feels like someone talking to you, with the room still around her."],
+  "1.4":["25mm · POV, walking","Natural walking perspective. Wider would wobble, tighter would lose the walls."],
+  "1.5":["25mm · medium (+ 50mm plaque insert)","Holds Oyin and the pillar together. Grab the plaque on the 50."],
+  "1.6":["50mm · close-up","The first one-liner. Tight and compressed, background melts away: all attitude."],
+  "1.7":["25mm · medium-wide","Fits the logo painting, Oyin and the display stand in one clean frame without bending the lines."],
+  "1.8":["16mm · POV, push through","The curtains part around the lens. Matches 2.1, so the walk-through cuts as one move."],
+  "2.1":["16mm · POV, easel in foreground","Same lens as the curtains. The easel close in the foreground puts us in the seat; brunch stays readable behind."],
+  "2.2":["50mm · medium close-up","One-liner and the toast to lens. Soft, warm background, glass sharp."],
+  "3.1":["16mm · wide POV","The ball grows huge as it hits the lens. Wide exaggerates the speed."],
+  "3.2":["50mm · across the hall","Compression pulls the friend closer across the court: the threat feels personal."],
+  "3.3":["50mm · medium close-up","One-liner. Same tight language as every glance to camera."],
+  "4.1":["50mm · close-up insert","Detail lens. Sticker sharp, neon lights bokeh behind."],
+  "4.2":["25mm · medium","Keeps the lane's lines leading away behind her as she looks back at us."],
+  "4.3":["16mm · POV","Lanes become strong leading lines and leave sky room for the strike screen VFX."],
+  "4.4":["16mm · wide","The group rushes in around the lens: the loudest, most chaotic frame in the film."],
+  "5.1":["25mm · POV, pan","Back to normal eye. The door shouldn't jump out at us: we discover it."],
+  "5.2":["50mm · medium close-up","The last one-liner and the wink. Tightest, most intimate Oyin in the film."],
+  "5.3":["50mm · POV, push in","Tight on the crack in the door: we see just enough of the prize to tease it."]
+};
+SUBJECTS.forEach(s=>s.frames.forEach(f=>{ const l=LENS[f.id]; if(l){ f.lens=l[0]; f.notes=[["Lens",l[1]],...(f.notes||[])]; } }));
 const FLAT = SUBJECTS.flatMap((s,si)=>s.frames.map((f,fi)=>({...f,si,fi})));
 const TOTAL = FLAT.length;
 const key = (si,fi)=>`bnb_${si}_${fi}`;
