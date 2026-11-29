@@ -107,6 +107,50 @@ button:focus-visible,.tab:focus-visible,.thumb:focus-visible{outline:2px solid v
 .thumb.isdone img,.thumb.isdone .tcard{opacity:.4}
 .thumb.isdone::after{content:"✓";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--done);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
 @media (prefers-reduced-motion:no-preference){.frame img{animation:fade .25s ease}@keyframes fade{from{opacity:.4}to{opacity:1}}}
+
+/* Call sheet */
+.tile.calltile{grid-template-columns:1fr;background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.tile.calltile .t strong{font-size:44px}
+.tile.calltile .count{color:#5a564f}
+.tile.calltile .go{color:var(--ember)}
+.tile.calltile:hover{border-color:var(--ember)}
+.cs{padding-block:28px 64px;display:flex;flex-direction:column;gap:36px}
+.cs h2{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margin:0 0 12px;padding-bottom:8px;border-bottom:4px solid var(--paper)}
+.cs .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+@media (max-width:760px){.cs .grid2{grid-template-columns:1fr}}
+.locbox{border:1px solid var(--line);background:var(--panel);padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.locbox b{font-family:var(--label);font-weight:700;font-size:22px;letter-spacing:.03em}
+.locbox .tbc{color:var(--gold)}
+.keytimes{display:flex;flex-wrap:wrap;gap:10px}
+.keytimes div{border:1px solid var(--line);padding:10px 16px;display:flex;flex-direction:column;min-width:110px}
+.keytimes div.hl{border-color:var(--ember);background:var(--ember-soft)}
+.keytimes b{font-family:var(--display);font-weight:400;font-size:36px;line-height:1;font-variant-numeric:tabular-nums}
+.sched{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.sched .row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sched .tm{font-family:var(--label);font-weight:700;font-size:17px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.sched .what b{display:block;font-weight:700}
+.sched .what span{color:var(--muted);font-size:15px}
+.sched .row.brk{background:rgba(217,168,91,.1)}
+.sched .row.brk .tm,.sched .row.brk .what b{color:var(--gold)}
+.sched .row.key .tm{color:var(--ember)}
+.ck{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.ck button{display:flex;align-items:center;gap:14px;min-height:48px;padding:8px 4px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.ck .box{flex:0 0 22px;width:22px;height:22px;border:2px solid var(--muted);display:grid;place-items:center}
+.ck .nm{flex:1;min-width:0}
+.ck .nm small{display:block;color:var(--muted);font-size:14px}
+.ck button[aria-pressed="true"] .box{background:var(--done);border-color:var(--done)}
+.ck button[aria-pressed="true"] .box::after{content:"";width:6px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ck button[aria-pressed="true"] .nm{color:var(--muted);text-decoration:line-through}
+.ck .grp{font-family:var(--label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--gold);padding:14px 0 4px}
+.cshead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cshead .count{font-size:15px}
+.dress{border:1px solid var(--line);background:var(--panel);padding:16px 20px;margin-bottom:18px;max-width:80ch}
+.dress p{margin:4px 0 0;color:#d8d4cb}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+@media (max-width:1000px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.grid4{grid-template-columns:1fr}}
+.grid4 h3{font-family:var(--display);font-weight:400;font-size:32px;line-height:1;margin:0 0 2px}
+.grid4 .role{color:var(--muted);font-size:14px;margin-bottom:6px;display:block}
 </style>
 
 <section id="home" class="wrap">
@@ -125,11 +169,61 @@ button:focus-visible,.tab:focus-visible,.thumb:focus-visible{outline:2px solid v
     <img src="img/s1-03.jpg" alt="Jones and the Girl lean in to inspect a frozen Humble in the kitchen">
     <span class="t"><strong>Open the board</strong><span id="homecount" class="count">0 / 22 shots done</span><span class="go">Start at shot 1 →</span></span>
   </button>
+  <button class="tile calltile" id="openCall" type="button">
+    <span class="t"><strong>Call sheet</strong><span class="count">Meet 2:30 · Call 3:00 · Wrap 5:00</span><span id="kitcount" class="count"></span><span class="go">Location, schedule, dress code, props and kit →</span></span>
+  </button>
   <div class="chain" id="chain"></div>
   <div class="cast">
     <img src="img/s0-01.jpg" alt="Timi in a pink zip hoodie and grey joggers beside Hazel with a copper bob in a cream jumper and black trousers">
     <div><span class="lbl">Look reference · Timi and Hazel</span>
-      <p>Timi (left): dark wavy hair, pink zip hoodie, then a white satin slip dress. Hazel (right): copper bob, cream jumper, then a white strapless beaded dress. Shots 1.3 to 2.1 still show the earlier generated Girl; frames from 2.2 on use the real looks.</p></div>
+      <p>Timi (left): dark wavy hair, pink zip hoodie, then a white satin slip dress. Hazel (right): copper bob, cream jumper, then a white strapless beaded dress. Shots 1.3 to 2.1 still show the earlier generated Girl; frames from 2.2 on use the real looks. From 2.2 to 3.10 the frames are in the new apartment; 1.1 to 2.1 still show the old one.</p></div>
+  </div>
+</section>
+
+<section id="call" hidden>
+  <div class="bar"><div class="wrap">
+    <button class="back" id="callBack" type="button">← Home</button>
+    <div class="title">Call sheet<small>Blockhouse Is Back</small></div>
+    <div class="count" id="callCount"></div>
+  </div></div>
+  <div class="wrap cs">
+    <div class="grid2">
+      <div>
+        <h2>Location</h2>
+        <div class="locbox"><span class="lbl">Apartment</span><b class="tbc" id="loc">Address to be confirmed</b><span class="persist">Scenes 1 to 3 inside the apartment. Scene 4 on the street outside.</span></div>
+      </div>
+      <div>
+        <h2>Key times</h2>
+        <div class="keytimes">
+          <div><span class="lbl">Meet up</span><b>2:30</b></div>
+          <div class="hl"><span class="lbl">Call time</span><b>3:00</b></div>
+          <div><span class="lbl">Break</span><b>4:05</b></div>
+          <div><span class="lbl">Wrap</span><b>5:00</b></div>
+        </div>
+        <p class="persist" style="margin-top:10px">Shoot day: Sun 29 or Mon 30 Nov (TBC).</p>
+      </div>
+    </div>
+    <div>
+      <h2>Schedule</h2>
+      <div class="sched" id="sched"></div>
+    </div>
+    <div>
+      <div class="cshead"><h2>Dress code · what talent bring</h2><span class="count" id="talentCount"></span></div>
+      <div class="dress"><span class="lbl">Dress code</span>
+        <p>Arrive in your normal look, hair and make-up done. Bring your all-white look in a bag and change at the break. All white means all white: clean, bright white, no big logos, no cream mixed with bright white. If unsure, bring two options. Bring a white coat for the outside scene.</p></div>
+      <div class="grid4" id="talent"></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="cshead"><h2>Props &amp; merch</h2><span class="count" id="propCount"></span></div>
+        <div class="ck" id="props"></div>
+      </div>
+      <div>
+        <div class="cshead"><h2>Equipment</h2><span class="count" id="kitCount2"></span></div>
+        <div class="ck" id="kit"></div>
+      </div>
+    </div>
+    <p class="persist" id="kitPersist"></p>
   </div>
 </section>
 
@@ -180,9 +274,9 @@ const SUBJECTS = [
   { name:"2 · The call", log:"Humble carries on the call like nothing happened. Both girls eavesdrop. The Caller is voice only.", frames:[
     {id:"2.1", img:"s2-01", env:"int", rig:"Tripod", name:"Shake it off", lens:"25mm · medium",
      dir:"Humble shivers, shakes off the cold, flakes flying, and carries on the call like nothing happened.",
-     notes:[["Practical","Toss fake snow off-frame on action."],["Continuity","Frame shows the earlier Girl look. On the day this is Timi in her pink hoodie."]]},
+     notes:[["Practical","Toss fake snow off-frame on action."],["Continuity","Frame shows the earlier Girl look. On the day this is Timi in her pink hoodie, and the new grey kitchen."]]},
     {id:"2.2", img:"s2-02", env:"int", rig:"Tripod", name:"The call", lens:"50mm · medium close-up",
-     dir:"Humble on the phone, relaxed and deadpan. Timi and Hazel lean on the island behind him, eavesdropping.",
+     dir:"Humble on the phone, relaxed and deadpan. Timi and Hazel stand in the background of the grey kitchen, eavesdropping.",
      dlg:[["Caller","V.O.","Huh? Four months just to hear from you?"],["Humble","","Don't vex."],["Caller","V.O.","That's it?"],["Humble","","Nah, there's more. We've been curating something special for you."],["Caller","V.O.","Like what?"],["Humble","","New Year's Eve. All-white party."],["Caller","V.O., huffs","I can't even stay mad at you guys."]],
      notes:[["Sound","Record the Caller wild or off-set so Humble has someone to react to."]]},
     {id:"2.3", img:"s2-03", env:"int", rig:"Tripod", name:"That's how we come back", lens:"25mm · four-shot",
@@ -198,25 +292,25 @@ const SUBJECTS = [
      dir:"Jones stands with his arms crossed, smiling.",
      dlg:[["Jones","","Guess we better get ready then."]]},
     {id:"3.3", img:"s3-03", env:"int", rig:"Tripod", name:"Humble: why now", lens:"50mm · medium close-up",
-     dir:"Dining nook under the skylights. Humble buttons a white shirt, straight down the lens.",
+     dir:"Dining area by the big windows. Humble buttons a white shirt, straight down the lens.",
      dlg:[["Humble","buttoning a white shirt","Four months was long enough."]],
      notes:[["Edit","Quick relay cuts from here to 3.7. Each line hands on to the next."]]},
     {id:"3.4", img:"s3-04", env:"int", rig:"Tripod", name:"Jones: who it's for", lens:"50mm · medium close-up",
-     dir:"Hallway by the stairs. Jones puts on his white bucket hat, straight down the lens.",
+     dir:"Corner by the front door, orange chair and floor lamp behind him. Jones puts on his white bucket hat, straight down the lens.",
      dlg:[["Jones","white hat on","We've been building this for you."]]},
     {id:"3.5", img:"s3-05", env:"int", rig:"Tripod", name:"Timi: when", lens:"50mm · over the shoulder, in the mirror",
-     dir:"Timi in her white dress puts in an earring, talking to the lens through the mirror.",
+     dir:"Bedroom with the face print. Timi in her white dress puts in an earring, talking to the lens through a full-length mirror.",
      dlg:[["Timi","earrings in, in the mirror","New Year's Eve. Last party of the year."]],
      notes:[["Camera","Hide the camera's reflection. Shoot at an angle to the mirror."]]},
     {id:"3.6", img:"s3-06", env:"int", rig:"Tripod", name:"Jones: what", lens:"25mm · medium-wide",
      dir:"Living room. Jones spins round to camera with the reveal. The girls get ready behind him.",
      dlg:[["Jones","turns back to camera","And guess what? It's an all-white party."]]},
     {id:"3.7", img:"s3-07", env:"int", rig:"Tripod", name:"Hazel: the call to action", lens:"50mm · low angle",
-     dir:"On the edge of the teal sofa. Hazel fastens her white heel, then looks up straight down the lens.",
+     dir:"On the edge of the grey chaise sofa. Hazel fastens her white heel, then looks up straight down the lens.",
      dlg:[["Hazel","heels on, looking up","So come dressed for it."]],
      notes:[["Edit","Her line hands straight into the before and after."]]},
     {id:"3.8", img:"s3-08", env:"int", rig:"Tripod · locked off", name:"Before", lens:"16mm · wide, centred",
-     dir:"All four side by side in their normal clothes. Timi, Humble, Jones, Hazel.",
+     dir:"Living room. All four side by side on the rug in front of the grey sofa, in their normal clothes. Timi, Humble, Jones, Hazel.",
      notes:[["Camera","Do not touch the tripod between 3.8 and 3.9. Mark feet with tape."]]},
     {id:"3.9", img:"s3-09", env:"int", rig:"Tripod · locked off", name:"After (match cut)", lens:"16mm · same frame",
      dir:"Match cut: same frame, now all four fully dressed in white.",
@@ -309,6 +403,74 @@ document.addEventListener("keydown", e=>{
   if($("board").hidden) return;
   if(e.key==="ArrowRight") go(1); else if(e.key==="ArrowLeft") go(-1);
 });
+
+// ---- Call sheet ----
+const SCHEDULE = [
+  {t:"2:30", w:"Meet up", d:"Everyone at the apartment. Unload kit, tidy and dress the rooms.", cls:"key"},
+  {t:"3:00", w:"Call time", d:"Cameras up in the kitchen. Frost make-up on Humble.", cls:"key"},
+  {t:"3:15 – 3:45", w:"Scenes 1 and 2 · Kitchen", d:"1.1 – 2.3: frozen close-up, pull back, lean in, the tap, the call, the hang-up. Normal clothes."},
+  {t:"3:45 – 4:05", w:"3.1, 3.2 · Kitchen, then 3.8 Before · Living room", d:"Last shots in normal clothes. Lock the tripod for 3.8 and tape everyone's marks."},
+  {t:"4:05 – 4:20", w:"Break · change into white", d:"Everyone changes into the all-white looks. Do not touch the 3.8 tripod.", cls:"brk"},
+  {t:"4:20 – 4:30", w:"3.9 After, 3.10 · Living room", d:"Same marks, same frame for the match cut, then the four-shot."},
+  {t:"4:30 – 4:50", w:"The relay · 3.3 – 3.7", d:"3.6 and 3.7 living room, 3.3 dining area, 3.4 front door corner, 3.5 mirror."},
+  {t:"4:50 – 5:00", w:"Scene 4 · Outside", d:"4.1 out the door (gimbal), 4.2 car pulls off."},
+  {t:"5:00", w:"Wrap", d:"Pack down, reset the apartment.", cls:"key"}
+];
+const TALENT = [
+  ["Timi", "Girl 1", [["Normal look","Pink zip hoodie, white tank top, grey joggers, white trainers"],["White look","White satin slip dress"],["White heels",""],["Earrings","Gold hoops, plus a spare pair to put in on camera (3.5)"],["Gold jewellery","Thin chain, bracelet"],["Hair and make-up done","Dark waves, winged liner"],["White coat","For Scene 4"]]],
+  ["Hazel", "Girl 2", [["Normal look","Oversized cream knit jumper, black wide-leg trousers, white trainers"],["White look","White strapless beaded dress"],["White ankle-strap heels","She fastens them on camera (3.7)"],["Gold cross necklace",""],["Hair and make-up done","Copper bob styled"],["White coat","For Scene 4"]]],
+  ["Humble", "Lead", [["Normal look","Navy pinstripe button-down, white tee, light-wash baggy jeans, white trainers"],["White look","Crisp white button-down (buttoned on camera, 3.3), white tee, white trousers, white trainers"],["Stud earrings",""],["Arrive for 3:00 make-up","Frost on lashes, brows and beard"],["White coat","For Scene 4"]]],
+  ["Jones", "Lead", [["Normal look","Yellow bucket hat, dark olive tee, black crossbody bag, dark trousers, white trainers"],["White look","White overshirt, white tee, white trousers, white trainers"],["White bucket hat","Put on camera (3.4)"],["Gold bracelet",""],["White coat","For Scene 4"]]]
+];
+const PROPS = [
+  ["Scenes 1 and 2", [["Phone","Humble's, for the call"],["Mug","Humble holds it in 1.2 and 2.2"],["Frost make-up","Glycerine, salt or snow powder for lashes, brows, beard"],["Ice flakes","Sugar-glass or ice-effect flakes for the tap"],["Fake snow","To toss on the shake-off in 2.1"]]],
+  ["Merch and branding", [["Blockhouse merch","Confirm which items: tees, caps, totes. Dress into the background of the getting-ready shots"],["Event flyer or poster","Set dressing, e.g. on the wall or coffee table"],["Tickets or wristbands","Optional: in a hand or pocket for Scene 4"],["Blockhouse logo files","For the end card"]]],
+  ["Set", [["Full-length mirror","For 3.5 (none in the room photos)"],["Candles and warm lamps","Practicals in every room"],["Tape","To mark feet for 3.8 and 3.9"],["Spare white clothes","Back-up white tees and socks"],["Steamer or iron","For the white looks"],["Lint roller","White shows everything"],["The car","Waiting outside for Scene 4"]]]
+];
+const KIT = [
+  ["Camera", [["Camera body",""],["16mm lens",""],["25mm lens",""],["50mm lens",""],["Tripod",""],["Gimbal","For 4.1"],["Batteries, charged",""],["Memory cards, cleared",""],["Monitor",""]]],
+  ["Light", [["Key light and stand",""],["Soft box or diffusion",""],["Reflector or bounce",""],["Spare bulbs for practicals",""]]],
+  ["Sound", [["Mic and recorder",""],["Headphones",""],["Caller's lines recorded","Off-set, for Humble to react to"]]],
+  ["Grip", [["Gaffer tape",""],["Extension leads",""],["Sandbags",""]]]
+];
+let kitDone = new Set();
+function kkey(t,g,i){ return `cs_${t}_${g}_${i}`; }
+try{ kitDone = new Set(JSON.parse(localStorage.getItem("bh2Kit")||"[]")); }catch(e){}
+function saveKit(){ try{ localStorage.setItem("bh2Kit",JSON.stringify([...kitDone])); }catch(e){} }
+const nItems = L=>L.reduce((a,[,it])=>a+it.length,0);
+function ckList(L,t){
+  return L.map(([g,it],gi)=>`<div class="grp">${esc(g)}</div>`+it.map(([n,s],i)=>{ const k=kkey(t,gi,i);
+    return `<button type="button" data-k="${k}" aria-pressed="${kitDone.has(k)}"><span class="box"></span><span class="nm">${esc(n)}${s?`<small>${esc(s)}</small>`:""}</span></button>`; }).join("")).join("");
+}
+function countIn(L,t){ let n=0; L.forEach(([,it],gi)=>it.forEach((_,i)=>{ if(kitDone.has(kkey(t,gi,i))) n++; })); return n; }
+function renderCall(){
+  $("sched").innerHTML = SCHEDULE.map(r=>`<div class="row ${r.cls||""}"><div class="tm">${esc(r.t)}</div><div class="what"><b>${esc(r.w)}</b><span>${esc(r.d)}</span></div></div>`).join("");
+  $("talent").innerHTML = TALENT.map(([n,r,it],gi)=>`<div><h3>${esc(n)}</h3><span class="role">${esc(r)}</span><div class="ck">`+it.map(([a,s],i)=>{ const k=kkey("t",gi,i); return `<button type="button" data-k="${k}" aria-pressed="${kitDone.has(k)}"><span class="box"></span><span class="nm">${esc(a)}${s?`<small>${esc(s)}</small>`:""}</span></button>`; }).join("")+`</div></div>`).join("");
+  $("props").innerHTML = ckList(PROPS,"p");
+  $("kit").innerHTML = ckList(KIT,"e");
+  renderKitCounts();
+}
+function renderKitCounts(){
+  const T=TALENT.map(([,,it])=>["",it]); const tt=countIn(T,"t"), nt=nItems(T);
+  $("talentCount").innerHTML = `<b>${tt}</b> / ${nt}`;
+  const p=countIn(PROPS,"p")+tt, e=countIn(KIT,"e"), np=nItems(PROPS)+nt, ne=nItems(KIT);
+  $("propCount").innerHTML = `<b>${p-tt}</b> / ${np-nt}`;
+  $("kitCount2").innerHTML = `<b>${e}</b> / ${ne}`;
+  $("callCount").innerHTML = `<b>${p+e}</b> / ${np+ne} packed`;
+  $("kitcount").textContent = `${p+e} / ${np+ne} items ticked`;
+}
+async function toggleKit(e){
+  const b=e.target.closest("button[data-k]"); if(!b) return;
+  const k=b.dataset.k, on=!kitDone.has(k);
+  if(on) kitDone.add(k); else kitDone.delete(k);
+  saveKit(); b.setAttribute("aria-pressed",on); renderKitCounts();
+  if(db){ try{ const ref=db.collection("done").doc(k); if(on) await ref.set({done:true}); else await ref.delete(); }catch(err){ $("kitPersist").textContent="Couldn't save to the shared board. Saved on this device only."; } }
+}
+$("props").onclick = toggleKit; $("talent").onclick = toggleKit; $("kit").onclick = toggleKit;
+$("kitPersist").textContent = "Ticks saved on this device only.";
+$("openCall").onclick = ()=>{ $("home").hidden=true; $("call").hidden=false; renderCall(); window.scrollTo(0,0); };
+$("callBack").onclick = ()=>{ $("call").hidden=true; $("home").hidden=false; renderKitCounts(); };
+renderCall();
 renderCounts();
 
 (async ()=>{
@@ -316,7 +478,7 @@ renderCounts();
     db = await window.claude?.use?.("db");
     if(!db) return;
     db.collection("done").onSnapshot(snap=>{
-      done = new Set(snap.docs.map(d=>d.id).filter(id=>id.startsWith("bh2_")));
+      const ids = snap.docs.map(d=>d.id); done = new Set(ids.filter(id=>id.startsWith("bh2_"))); kitDone = new Set(ids.filter(id=>id.startsWith("cs_"))); saveKit(); $("kitPersist").textContent = "Ticks are shared with everyone on this board."; if(!$("call").hidden) renderCall(); else renderKitCounts();
       saveLocal();
       $("persist").textContent = "Ticks are shared with everyone on this board.";
       if(!$("board").hidden) render(); else renderCounts();
