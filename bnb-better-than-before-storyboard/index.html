@@ -121,7 +121,7 @@ button:focus-visible,.tab:focus-visible,.thumb:focus-visible{outline:2px solid v
 <section id="home" class="wrap">
   <div class="lbl">Bingo n Beats · Magnus Forever</div>
   <h1>Better Than Before</h1>
-  <p class="sub">35-second first-person (POV) promo for Bingo n Beats. Oyin, the curator, walks us through the museum where it all started, then paint and sip, dodgeball and bowling, and back to a door we hadn't noticed: the prizes. 20 frames generated from script draft 2 and the cast and location references.</p>
+  <p class="sub">35-second first-person (POV) promo for Bingo n Beats. Oyin, the curator, walks us through the museum where it all started, then paint and sip, dodgeball and bowling, and back to a door we hadn't noticed: the prizes. 21 frames generated from script draft 2 and the cast and location references.</p>
   <div class="facts">
     <div><span class="lbl">Runtime</span><b>About 35s</b></div>
     <div><span class="lbl">Frame</span><b>4:3</b></div>
@@ -238,13 +238,17 @@ const SUBJECTS = [
      notes:[["Wardrobe","Same jersey issue as 4.2."]]}
   ], trans:"Back to the museum"},
   { name:"5 · The door", log:"Late night, back in Look 1. Our eye catches a door we hadn't noticed.", frames:[
-    {id:"5.1", img:"5-1", env:"int", rig:"Gimbal · POV", name:"That door", lens:"25mm · POV",
+    {id:"5.1", img:"1-6", env:"int", rig:"Tripod", name:"The preview", lens:"50mm · close-up",
+     dir:"Back in the museum, Look 1. Close on Oyin as she wraps up the tour, straight to lens.",
+     dlg:[["Oyin","","And that concludes the preview of what's to come."]],
+     notes:[["Frame","Placeholder from shot 1.6 until the new close-up frame is generated."]]},
+    {id:"5.2", img:"5-1", env:"int", rig:"Gimbal · POV", name:"That door", lens:"25mm · POV",
      dir:"A plain door in the gallery wall, a thin line of golden light under it.",
      dlg:[["Oyin","","That door?"]]},
-    {id:"5.2", img:"5-2", env:"int", rig:"Tripod", name:"The wink", lens:"50mm · medium close-up",
+    {id:"5.3", img:"5-2", env:"int", rig:"Tripod", name:"The wink", lens:"50mm · medium close-up",
      dir:"Oyin smiles and winks into the lens.",
      dlg:[["Oyin","smiles","You didn't think we'd forget about the prizes, did you?"]]},
-    {id:"5.3", img:"5-3", env:"int", rig:"Gimbal · POV push", name:"The prize", lens:"50mm · POV pushing in",
+    {id:"5.4", img:"5-3", env:"int", rig:"Gimbal · POV push", name:"The prize", lens:"50mm · POV pushing in",
      dir:"The door opens a crack, golden light spilling out, an oversized novelty cheque just visible inside. Hard cut to the end card.",
      notes:[["Fix","Door opens wider than a crack, and the cheque shows made-up text. Treat as placeholder."]]},
     {id:"End", card:"B&B · Better Than Before · First event [date]", env:"card", rig:"Post", name:"End card", lens:"End card",
