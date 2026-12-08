@@ -1,0 +1,237 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Better Than Before · Shoot Day 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{
+  --ink:#0a0a0a; --panel:#141312; --line:#2a2826; --paper:#f3f1ea; --muted:#a39e94;
+  --ember:#b0142f; --ember-soft:rgba(176,20,47,.16); --done:#2e9e57; --frost:#9fc1dc; --gold:#d9a85b;
+  --display:"Bebas Neue",Impact,"Arial Narrow",sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --label:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--ink);color:var(--paper);margin:0}
+body{font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+.lbl{font-family:var(--label);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 14px;border:1px solid var(--line);color:var(--paper);text-decoration:none;font-family:var(--label);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.back:hover{border-color:var(--ember)}
+.kicker{margin-top:32px;font-family:var(--label);font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ember)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(56px,11vw,120px);line-height:.88;margin:6px 0 16px;letter-spacing:.01em}
+.specs{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);font-family:var(--label);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:14px;padding:5px 10px}
+section{margin-top:44px}
+h2{font-family:var(--display);font-weight:400;font-size:40px;line-height:1;margin:0 0 14px;padding-top:12px;border-top:4px solid var(--paper)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);padding:14px 16px}
+.tile .t{font-family:var(--display);font-size:36px;line-height:1;color:var(--gold)}
+.tile .k{font-family:var(--label);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:14px;margin:6px 0 2px}
+.tile .d{font-size:14px;color:var(--muted)}
+.box{background:var(--panel);border:1px solid var(--line);padding:18px 20px}
+.box h3{margin:0 0 10px;font-family:var(--label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:14px;color:var(--gold)}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:8px 14px;margin:0}
+.kv dt{font-family:var(--label);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--muted);padding-top:2px}
+.kv dd{margin:0}
+.tbc{color:var(--ember);font-weight:700}
+.ppl{width:100%;border-collapse:collapse}
+.ppl th{text-align:left;font-family:var(--label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+.ppl td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ppl td.call{color:var(--gold);font-family:var(--label);font-weight:700;font-size:18px;letter-spacing:.04em;white-space:nowrap}
+.sched{background:var(--panel);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);align-items:baseline}
+.row:last-child{border-bottom:0}
+.row .tm{font-family:var(--display);font-size:26px;line-height:1;color:var(--gold)}
+.row .what b{display:block;font-size:17px}
+.row .what span{color:var(--muted);font-size:15px}
+.tag{font-family:var(--label);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;background:var(--ember);color:#fff;padding:4px 8px;white-space:nowrap}
+.tag.dim{background:none;color:var(--muted);border:1px solid var(--line)}
+.shots{display:flex;flex-direction:column;gap:10px}
+.shot{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;background:var(--panel);border:1px solid var(--line);padding:12px;cursor:pointer;user-select:none}
+.shot img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.shot .no{font-family:var(--label);font-weight:700;letter-spacing:.14em;color:var(--ember);text-transform:uppercase;font-size:14px}
+.shot .nm{font-family:var(--display);font-size:28px;line-height:1;margin:2px 0 6px}
+.shot .meta{font-family:var(--label);font-weight:600;letter-spacing:.06em;color:var(--frost);font-size:14px}
+.shot .dir{margin:6px 0 0;font-size:15px;color:#d8d4cb}
+.line{margin-top:8px;background:var(--ember-soft);border-left:4px solid var(--ember);padding:8px 12px;font-weight:700}
+.line small{display:block;font-family:var(--label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ember);font-size:12px}
+.shot.done{opacity:.45}
+.shot.done .nm::after{content:" ✓";color:var(--done)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{position:relative;padding:8px 0 8px 30px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.checks li:last-child{border-bottom:0}
+.checks li::before{content:"";position:absolute;left:0;top:11px;width:16px;height:16px;border:2px solid var(--muted)}
+.checks li small{display:block;color:var(--muted);font-size:14px}
+.checks li.done{color:var(--muted);text-decoration:line-through}
+.checks li.done::before{background:var(--done);border-color:var(--done)}
+.checks li:focus-visible,.shot:focus-visible,.back:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.progress{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--ink);padding:12px 0;margin-top:28px;border-bottom:1px solid var(--line)}
+.progress .bar{flex:1;min-width:120px;height:8px;background:var(--panel);overflow:hidden}
+.progress .fill{height:100%;width:0;background:var(--ember);transition:width .2s ease}
+.progress .count{font-family:var(--label);font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.progress button{min-height:44px;background:none;border:1px solid var(--line);color:var(--muted);font-family:var(--label);font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:0 12px;cursor:pointer}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media (max-width:760px){
+  .tiles{grid-template-columns:1fr 1fr}
+  .two,.grid3{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr;gap:4px;padding:14px 16px}
+  .shot{grid-template-columns:1fr}
+  .kv{grid-template-columns:110px 1fr}
+}
+</style>
+</head>
+<body data-page="day1">
+<div class="wrap">
+  <div class="top"><span class="lbl">Magnus Forever</span><span class="lbl">Bingo n Beats · Better Than Before</span></div>
+  <a class="back" href="./">← Storyboard</a>
+
+  <div class="kicker">Call Sheet · Shoot Day 1</div>
+  <h1>Tuesday 8<br>December</h1>
+  <div class="specs">
+    <span class="chip">Museum only</span>
+    <span class="chip">Scenes 1 + 5</span>
+    <span class="chip">Late night · Look 1</span>
+    <span class="chip">Locked tripod · POV</span>
+  </div>
+
+  <section>
+    <h2>At a glance</h2>
+    <div class="tiles">
+      <div class="tile"><div class="t">18:45</div><div class="k">Call · everyone</div><div class="d">Arrive, build kit, light</div></div>
+      <div class="tile"><div class="t">19:15</div><div class="k">Walk-through</div><div class="d">Look 1 check, run the lines</div></div>
+      <div class="tile"><div class="t">19:30</div><div class="k">Roll</div><div class="d">Scene 1, then Scene 5</div></div>
+      <div class="tile"><div class="t">22:00</div><div class="k">Wrap</div><div class="d">Back up, pack, reset</div></div>
+    </div>
+    <p class="note">Times after the 18:45 call are a guide and will move with the venue.</p>
+  </section>
+
+  <section>
+    <h2>Location</h2>
+    <div class="box">
+      <dl class="kv">
+        <dt>Venue</dt><dd>The museum</dd>
+        <dt>Address</dt><dd><span class="tbc">TBC</span></dd>
+        <dt>Site contact</dt><dd><span class="tbc">TBC</span></dd>
+        <dt>Access</dt><dd>Late-evening access. Confirm entry point and finish time with the venue.</dd>
+        <dt>Note</dt><dd>Any museum logos in shot get removed in post, as agreed for permission to film.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <h2>People</h2>
+    <div class="box">
+      <table class="ppl">
+        <tr><th>Name</th><th>Role</th><th>Call</th></tr>
+        <tr><td><b>Magnus</b> · Magnus Forever</td><td>Director / DOP</td><td class="call">18:45</td></tr>
+        <tr><td><b>Yusuf</b></td><td>Co-director, on set</td><td class="call">18:45</td></tr>
+        <tr><td><b>Godfrey</b></td><td>1st AC</td><td class="call">18:45</td></tr>
+        <tr><td><b>Oyin</b></td><td>Lead talent · the curator</td><td class="call">18:45</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Schedule</h2>
+    <div class="sched">
+      <div class="row"><div class="tm">18:45</div><div class="what"><b>Call · everyone</b><span>Build camera on the tripod, set the lens, light the gallery. Fit Oyin's wired lav.</span></div><span class="tag dim">All</span></div>
+      <div class="row"><div class="tm">19:15</div><div class="what"><b>Walk-through</b><span>Look 1 check. Walk the route from the door to the curtains and run every line once.</span></div><span class="tag dim">Talent</span></div>
+      <div class="row"><div class="tm">19:30 – 20:45</div><div class="what"><b>Scene 1 · The opening</b><span>Ribbon, welcome, the original, "trust me, we know", the logo and display stand, the curtains.</span></div><span class="tag">1.1 – 1.8</span></div>
+      <div class="row"><div class="tm">20:45 – 21:00</div><div class="what"><b>Break</b><span>Batteries on charge, water, check the takes.</span></div><span class="tag dim">Break</span></div>
+      <div class="row"><div class="tm">21:00 – 21:45</div><div class="what"><b>Scene 5 · The close</b><span>The door, "that concludes the tour", the prizes line, "see you soon".</span></div><span class="tag">5.1 – 5.3</span></div>
+      <div class="row"><div class="tm">21:45 – 22:00</div><div class="what"><b>Pickups</b><span>Inserts: book and plaque, logo, display stand, ribbon. Room tone.</span></div><span class="tag dim">Pickups</span></div>
+      <div class="row"><div class="tm">22:00</div><div class="what"><b>Wrap</b><span>Back up footage, pack and check kit, reset the room.</span></div><span class="tag dim">Wrap</span></div>
+    </div>
+  </section>
+
+  <div class="progress"><span class="count"></span><div class="bar"><div class="fill"></div></div><button type="button">Reset</button></div>
+
+  <section>
+    <h2>Shot list</h2>
+    <div class="shots">
+      <div class="shot"><img src="img/1-1.jpg" alt=""><div><div class="no">Shot 1.1 · Scene 1</div><div class="nm">The ribbon</div><div class="meta">16mm · wide POV</div><p class="dir">Gallery doors at night, red ribbon across them. We step through into the room.</p></div></div>
+      <div class="shot"><img src="img/1-2.jpg" alt=""><div><div class="no">Shot 1.2 · Scene 1</div><div class="nm">Welcome</div><div class="meta">16mm · wide POV</div><p class="dir">Oyin waits in the gallery, clipboard in hand. No smile yet.</p><div class="line"><small>Oyin</small>Welcome. You're here for B&amp;B? Follow me.</div></div></div>
+      <div class="shot"><img src="img/1-3.jpg" alt=""><div><div class="no">Shot 1.3 · Scene 1</div><div class="nm">The curator</div><div class="meta">25mm · medium</div><p class="dir">Oyin to lens, clipboard at her chest, cool spotlight above.</p></div></div>
+      <div class="shot"><img src="img/1-4.jpg" alt=""><div><div class="no">Shot 1.4 · Scene 1</div><div class="nm">Follow her</div><div class="meta">25mm · POV</div><p class="dir">She turns and we follow her through the gallery. Framed B&amp;B event stills on the walls.</p></div></div>
+      <div class="shot"><img src="img/1-5.jpg" alt=""><div><div class="no">Shot 1.5 · Scene 1</div><div class="nm">Where it started</div><div class="meta">25mm · medium</div><p class="dir">The pillar (or book stand) with the book and plaque: Bingo n Beats, Est.</p><div class="line"><small>Oyin</small>This is where it all started. A lot of people have tried since then, but this is the original.</div></div></div>
+      <div class="shot"><img src="img/1-6.jpg" alt=""><div><div class="no">Shot 1.6 · Scene 1</div><div class="nm">We know</div><div class="meta">50mm · close-up</div><p class="dir">She looks away as if she's moving on, then looks back with a cheeky smile.</p><div class="line"><small>Oyin</small>And trust me, we know.</div></div></div>
+      <div class="shot"><img src="img/1-7.jpg" alt=""><div><div class="no">Shot 1.7 · Scene 1</div><div class="nm">The three events</div><div class="meta">25mm · medium-wide</div><p class="dir">The B&amp;B logo painting on the wall, and beside it the glass display stand with the book open on the three events.</p><div class="line"><small>Oyin</small>But what happens when Bingo n Beats becomes more than just bingo? Well, that's where things get interesting.</div></div></div>
+      <div class="shot"><img src="img/1-8.jpg" alt=""><div><div class="no">Shot 1.8 · Scene 1</div><div class="nm">The curtains</div><div class="meta">16mm · POV</div><p class="dir">She draws open the velvet curtains. Through them, we walk into Scene 2.</p></div></div>
+      <div class="shot"><img src="img/5-1.jpg" alt=""><div><div class="no">Shot 5.1 · Scene 5</div><div class="nm">Concludes the tour</div><div class="meta">25mm · medium</div><p class="dir">Hold on a door we didn't notice before, then find Oyin as she walks in.</p><div class="line"><small>Oyin</small>And that concludes the tour.</div></div></div>
+      <div class="shot"><img src="img/5-2.jpg" alt=""><div><div class="no">Shot 5.2 · Scene 5</div><div class="nm">That door</div><div class="meta">50mm · medium close-up</div><p class="dir">POV: we look at the door, then back at her.</p><div class="line"><small>Oyin</small>Oh, that door. You didn't think we'd forget about the prizes, did you?</div></div></div>
+      <div class="shot"><img src="img/5-3.jpg" alt=""><div><div class="no">Shot 5.3 · Scene 5</div><div class="nm">See you soon</div><div class="meta">50mm · close-up</div><p class="dir">A beat. She smiles, then signs off. Hard cut to the end card.</p><div class="line"><small>Oyin</small>See you soon.</div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Wardrobe &amp; props</h2>
+    <div class="two">
+      <div class="box"><h3>Oyin · Look 1, the curator</h3><ul class="checks">
+        <li>Cream ribbed sleeveless high-neck knit</li>
+        <li>Black tailored trousers</li>
+        <li>Gold cuff, small gold hoops</li>
+      </ul></div>
+      <div class="box"><h3>Props · keep minimal</h3><ul class="checks">
+        <li>Black clipboard</li>
+        <li>Red ribbon for the door</li>
+        <li>Book for the pillar<small>Plaque: Bingo n Beats, Est. [year]</small></li>
+        <li>B&amp;B logo print<small>The real logo, framed or hung as the painting</small></li>
+        <li>Open book listing the three events<small>For the display stand. VFX if the museum has none</small></li>
+        <li>Velvet curtains<small>Check if the venue has them</small></li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Equipment</h2>
+    <div class="grid3">
+      <div class="box"><h3>Camera</h3><ul class="checks"><li>Camera body</li><li>16mm lens</li><li>25mm lens</li><li>50mm lens</li><li>Cards, formatted</li></ul></div>
+      <div class="box"><h3>Support &amp; light</h3><ul class="checks"><li>Tripod</li><li>Gimbal (backup only)</li><li>Key light + stands</li><li>Small fill / bounce</li></ul></div>
+      <div class="box"><h3>Sound &amp; power</h3><ul class="checks"><li>Wired lav mic</li><li>Camera batteries, charged</li><li>Chargers</li><li>Extension lead</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Before leaving</h2>
+    <div class="box"><ul class="checks">
+      <li>Batteries charged</li>
+      <li>Cards cleared and formatted</li>
+      <li>B&amp;B logo print packed</li>
+      <li>Museum access and address confirmed</li>
+    </ul></div>
+  </section>
+
+  <footer><span class="lbl">Magnus Forever · Dublin</span><span class="lbl">@magnusforever</span></footer>
+</div>
+<script>
+(function(){
+  var KEY='bnb-day1-checks';
+  var state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ state={}; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  var items=[];
+  document.querySelectorAll('.checks li, .shot').forEach(function(el,i){
+    var id='i-'+i; items.push({el:el,id:id});
+    el.setAttribute('role','checkbox'); el.tabIndex=0;
+  });
+  function paint(){
+    var n=0;
+    items.forEach(function(it){ var on=!!state[it.id]; it.el.classList.toggle('done',on); it.el.setAttribute('aria-checked',on); if(on) n++; });
+    document.querySelector('.progress .count').textContent=n+' / '+items.length+' checked';
+    document.querySelector('.progress .fill').style.width=(items.length?n/items.length*100:0)+'%';
+  }
+  function toggle(id){ state[id]=!state[id]; if(!state[id]) delete state[id]; save(); paint(); }
+  items.forEach(function(it){
+    it.el.addEventListener('click',function(){ toggle(it.id); });
+    it.el.addEventListener('keydown',function(e){ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggle(it.id); } });
+  });
+  document.querySelector('.progress button').addEventListener('click',function(){ state={}; save(); paint(); });
+  paint();
+})();
+</script>
+</body></html>
