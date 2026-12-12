@@ -7,7 +7,7 @@
 <title>Edit queue · Magnus Forever</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <main class="wrap">
@@ -128,14 +128,15 @@
   </section>
 </main>
 
-<script src="config.js?v=11"></script>
-<script src="api.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="api.js?v=12"></script>
+<script src="assistant.js?v=12"></script>
 <script>
 (function () {
   var M = window.MFQ, esc = M.esc;
   var LOGIN_KEY = 'mfq-login';
   var POLL_MS = 20000;
-  var session = null, timer = null, lastErrorShown = false;
+  var session = null, timer = null, lastErrorShown = false, currentProject = '';
 
   document.getElementById('brand').textContent = M.cfg.studio || 'Magnus Forever';
   if (M.demo) document.getElementById('demoBanner').hidden = false;
@@ -288,6 +289,10 @@
     }
     document.getElementById('timeline').innerHTML = html;
     setMeta(data.updated); setPresence(data.status);
+    currentProject = j.project;
+    window.MFQAssist.set(!!data.assistant, function () {
+      return session && { ref: session.ref, password: session.password, adminKey: session.adminKey, project: currentProject };
+    });
   }
 
   async function loadJob() {
@@ -302,6 +307,7 @@
   }
 
   function show(view) {
+    if (view !== 'job') window.MFQAssist.set(false);
     document.getElementById('boardView').hidden = view !== 'board';
     document.getElementById('jobView').hidden = view !== 'job';
   }

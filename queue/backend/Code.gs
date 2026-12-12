@@ -18,6 +18,12 @@ var REF_PREFIX = 'MF-';
 var MAX_FAILS = 8;          // wrong passwords allowed per reference code...
 var FAIL_WINDOW_S = 900;    // ...in this many seconds (15 min)
 
+// Voice assistant. It only switches on once you add ANTHROPIC_API_KEY in Script properties.
+var ASK_MODEL = 'claude-haiku-5-5';
+var ASK_DAILY = 15;         // questions per client per day (override with Script property ASK_DAILY_LIMIT)
+var ASK_ALL_DAILY = 300;    // questions per day across all clients, a cost safety net (ASK_ALL_DAILY_LIMIT)
+var TZ = 'Europe/Dublin';
+
 function doGet(e) {
   return respond_(handle_((e && e.parameter) || {}));
 }
@@ -37,6 +43,15 @@ function handle_(req) {
     switch (req.action) {
       case 'board': return board_();
       case 'job': return job_(req.ref, req.password);
+      case 'ask':
+        if (req.adminKey) {
+          if (!isAdmin_(req.adminKey)) return { ok: false, error: 'not_admin' };
+          var all = readJobs_(), mine = null;
+          for (var a = 0; a < all.length; a++) if (all[a].ref === normRef_(req.ref)) mine = all[a];
+          return mine ? ask_(mine, all, req, true) : { ok: false, error: 'not_found' };
+        }
+        var au = auth_(req.ref, req.password);
+        return au.ok ? ask_(au.me, au.jobs, req, false) : au;
     }
     if (!isAdmin_(req.adminKey)) return { ok: false, error: 'not_admin' };
     switch (req.action) {
@@ -68,6 +83,11 @@ function board_() {
 }
 
 function job_(ref, password) {
+  var au = auth_(ref, password);
+  return au.ok ? jobView_(au.me, au.jobs) : au;
+}
+
+function auth_(ref, password) {
   ref = normRef_(ref);
   if (!ref || !password) return { ok: false, error: 'bad_login' };
   var cache = CacheService.getScriptCache();
@@ -83,7 +103,7 @@ function job_(ref, password) {
     return { ok: false, error: 'bad_login' };
   }
   cache.remove(failKey);
-  return jobView_(me, jobs);
+  return { ok: true, me: me, jobs: jobs };
 }
 
 // Lets you open any client's page from the admin page without their password.
@@ -103,6 +123,7 @@ function jobView_(me, jobs) {
     ok: true,
     updated: lastUpdated_(),
     status: status_(),
+    assistant: !!apiKey_(),
     job: {
       ref: me.ref,
       business: me.business,
@@ -118,6 +139,132 @@ function jobView_(me, jobs) {
       behind: idx >= 0 ? line.slice(idx + 1, idx + 3).map(function (j) { return j.ref; }) : []
     }
   };
+}
+
+/* ---------- voice assistant ---------- */
+
+// Answers a client's question about their own job, using only the facts below.
+function ask_(me, jobs, req, isPreview) {
+  var key = apiKey_();
+  if (!key) return { ok: false, error: 'assistant_off' };
+  var question = clean_(req.question, 300);
+  if (!question) return { ok: false, error: 'no_question' };
+
+  var props = PropertiesService.getScriptProperties();
+  var limit = Number(props.getProperty('ASK_DAILY_LIMIT')) || ASK_DAILY;
+  var allLimit = Number(props.getProperty('ASK_ALL_DAILY_LIMIT')) || ASK_ALL_DAILY;
+  var day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  var mineKey = 'ask:' + day + ':' + (isPreview ? 'admin' : me.ref), allKey = 'ask:' + day + ':all';
+  var used = Number(props.getProperty(mineKey) || 0), usedAll = Number(props.getProperty(allKey) || 0);
+  if (used >= limit) return { ok: false, error: 'limit', left: 0 };
+  if (usedAll >= allLimit) return { ok: false, error: 'busy' };
+
+  var view = jobView_(me, jobs);
+  var messages = cleanHistory_(req.history);
+  messages.push({ role: 'user', content: question });
+
+  var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+    method: 'post',
+    contentType: 'application/json',
+    muteHttpExceptions: true,
+    headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21' },
+    payload: JSON.stringify({
+      model: ASK_MODEL,
+      max_tokens: 400,
+      thinking: { type: 'disabled' },      // short spoken answers; no need to think first
+      output_config: { effort: 'low' },
+      system: assistantPrompt_(view),
+      messages: messages
+    })
+  });
+  if (res.getResponseCode() !== 200) {
+    console.error('Claude API ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 500));
+    return { ok: false, error: 'assistant_error' };
+  }
+  var data = JSON.parse(res.getContentText());
+  used = withLock_(function () { return countAsk_(props, day, mineKey, allKey); });
+  var answer = '';
+  if (data.stop_reason !== 'refusal') {
+    (data.content || []).forEach(function (b) { if (b.type === 'text') answer += b.text; });
+  }
+  answer = answer.trim() || "Sorry, I can't help with that one. Message Magnus Forever on WhatsApp during contact hours to get an answer.";
+  return { ok: true, answer: answer, left: Math.max(0, limit - used) };
+}
+
+// Adds one to today's counts and clears counts from earlier days. Returns this client's count.
+function countAsk_(props, day, mineKey, allKey) {
+  var all = props.getProperties(), fresh = {};
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('ask:') === 0 && k.indexOf('ask:' + day + ':') !== 0) props.deleteProperty(k);
+  });
+  var mine = Number(all[mineKey] || 0) + 1;
+  fresh[mineKey] = String(mine);
+  fresh[allKey] = String(Number(all[allKey] || 0) + 1);
+  props.setProperties(fresh);
+  return mine;
+}
+
+function assistantPrompt_(view) {
+  var j = view.job, s = j.stage;
+  var now = Utilities.formatDate(new Date(), TZ, "EEEE d MMMM yyyy, HH:mm");
+  var place = j.place
+    ? (j.place === 1 && s === 3 ? 'first in line and being edited right now' : 'number ' + j.place + ' in the edit line (' + (j.place - 1) + ' job(s) ahead)')
+    : 'not in the edit line right now (only jobs at "In queue" or "Editing" are in line)';
+  var facts = [
+    'Business: ' + j.business,
+    'Project: ' + (j.project || 'their edit'),
+    'Reference code: ' + j.ref,
+    'Current stage: ' + s + ' of 7, "' + STAGES[s - 1] + '" (' + STAGE_WAIT[s - 1] + ')',
+    'Place in line: ' + place,
+    'Rush job: ' + (j.rush ? 'yes' : 'no'),
+    'Draft due: ' + (j.draftDue ? j.draftDue : 'no date set yet'),
+    s === 4 ? 'Message from Magnus with the draft: ' + (j.note || '(none)') : '',
+    s === 4 ? 'Review link for leaving timestamped comments: ' + (j.reviewLink ? 'yes, the "Watch the draft" button at the top of their page' : 'not added yet') : '',
+    'Magnus is currently: ' + (view.status === 'away' ? 'AWAY' : 'available')
+  ].filter(String).join('\n');
+  return [
+    "You are the voice assistant on the client page of Magnus Forever, a one-person video studio run by Magnus. You answer this client's questions about their own edit while Magnus is busy or away. Your answers are read aloud.",
+    '',
+    'How to answer:',
+    '- One to three short spoken sentences. Plain text only: no lists, markdown, links or emoji.',
+    '- Use only the facts below. Never guess a delivery date, price or time that is not listed; say Magnus will confirm it.',
+    "- You can't change anything (dates, place in line, revisions, payments). For those, tell them to message Magnus on WhatsApp, using the button on this page.",
+    '- Never mention other clients or how many jobs are in line in total.',
+    '- If asked whether you are Magnus or a person, say you are the studio\'s automated assistant, not Magnus.',
+    '- If a question is not about their edit or the studio, politely bring it back to their project.',
+    '',
+    'How the studio works:',
+    '- Stages: 1 Booked (deposit and footage received), 2 In queue (waiting for their turn), 3 Editing, 4 Draft sent (client watches and sends notes), 5 Revisions (2 rounds included), 6 Final ready (pay the balance to release files), 7 Delivered.',
+    '- Jobs waiting on client notes or payment step out of the line so they never hold anyone up.',
+    '- Contact hours: Monday to Friday, 2pm to 7pm Irish time, messages and calls. Saturday and Sunday unavailable, kept for editing and shooting. Messages outside these hours are answered in the next weekday window.',
+    '',
+    'Right now it is ' + now + ' (Irish time).',
+    '',
+    "This client's job:",
+    facts
+  ].join('\n');
+}
+
+var STAGE_WAIT = ['Waiting on deposit and footage', 'Waiting in line', 'Being edited', 'Waiting on your notes',
+  'Applying your notes', 'Waiting on balance', 'Delivered'];
+
+// Keeps the last few turns, alternating user / assistant, starting with the user.
+function cleanHistory_(h) {
+  var out = [];
+  (Array.isArray(h) ? h.slice(-8) : []).forEach(function (m) {
+    var role = m && m.role === 'assistant' ? 'assistant' : 'user';
+    var text = clean_(m && m.text, 600);
+    if (!text) return;
+    if (!out.length && role !== 'user') return;
+    if (out.length && out[out.length - 1].role === role) return;
+    out.push({ role: role, content: text });
+  });
+  if (out.length && out[out.length - 1].role === 'user') out.pop();
+  return out;
+}
+
+function apiKey_() {
+  return PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY') || '';
 }
 
 /* ---------- admin actions ---------- */

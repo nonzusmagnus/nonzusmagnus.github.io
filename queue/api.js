@@ -119,13 +119,24 @@
       }
       function view(me) {
         var idx = line.indexOf(me);
-        return { ok: true, updated: s.updated, status: s.status || 'active', job: {
+        return { ok: true, updated: s.updated, status: s.status || 'active', assistant: true, job: {
           ref: me.ref, business: me.business, project: me.project, stage: me.stage, draftDue: me.draftDue, rush: me.rush,
           note: me.stage === 4 ? (me.note || '') : '', reviewLink: me.stage === 4 ? (me.reviewLink || '') : '',
           place: idx >= 0 ? idx + 1 : null,
           ahead: idx > 0 ? line.slice(Math.max(0, idx - 2), idx).map(function (j) { return j.ref; }) : [],
           behind: idx >= 0 ? line.slice(idx + 1, idx + 3).map(function (j) { return j.ref; }) : []
         } };
+      }
+      if (req.action === 'ask') {
+        var who = req.adminKey === ADMIN ? s.jobs.find(function (j) { return j.ref === norm(req.ref); })
+          : s.jobs.find(function (j) { return j.ref === norm(req.ref) && j.password === req.password; });
+        if (!who) return { ok: false, error: req.adminKey ? 'not_admin' : 'bad_login' };
+        var day = new Date().toISOString().slice(0, 10), askKey = day + ':' + (req.adminKey ? 'admin' : who.ref);
+        s.asks = s.asks && s.asks.day === day ? s.asks : { day: day };
+        var used = s.asks[askKey] || 0;
+        if (used >= 15) return { ok: false, error: 'limit', left: 0 };
+        s.asks[askKey] = used + 1; save(s, true);
+        return { ok: true, answer: demoAnswer(view(who), String(req.question || '')), left: 15 - used - 1 };
       }
       if (req.action === 'job') {
         var me = s.jobs.find(function (j) { return j.ref === norm(req.ref) && j.password === req.password; });
@@ -191,6 +202,22 @@
           return { ok: true };
       }
       return { ok: false, error: 'unknown_action' };
+    }
+    // Demo only: canned answers from the job facts, so the voice button can be tried for free.
+    // The live version sends the question to Claude instead.
+    function demoAnswer(v, q) {
+      var j = v.job, st = STAGES[j.stage - 1], ql = q.toLowerCase();
+      var due = j.draftDue ? fmtDate(j.draftDue) : '';
+      var where = j.place ? (j.place === 1 && j.stage === 3 ? "you're first in line and being edited right now"
+        : "you're " + ordinal(j.place) + ' in line') : "you're at the " + st + ' stage';
+      if (/hello|^hi\b|hey/.test(ql)) return 'Hi ' + j.business + '! Ask me anything about ' + (j.project || 'your edit') + '.';
+      if (/human|real|person|magnus\?|are you/.test(ql)) return "I'm the studio's automated assistant, not Magnus. I can tell you where your edit is.";
+      if (/price|cost|pay|invoice|balance|money|fee/.test(ql)) return j.stage === 6 ? 'Your edit is approved. Once the balance is paid, your files are released.' : "I can't quote prices. Magnus will confirm that, so message him on WhatsApp during contact hours.";
+      if (/when|date|due|ready|long|draft/.test(ql)) return due ? 'Your draft is due ' + due + ', and right now ' + where + '.' : 'There is no draft date set yet. Right now ' + where + ', and Magnus will confirm a date.';
+      if (/place|line|queue|position|ahead|wait/.test(ql)) return 'Right now ' + where + '.' + (j.rush ? ' Your job is marked as rush.' : '');
+      if (/revision|change|notes|feedback/.test(ql)) return 'You get 2 rounds of revisions. ' + (j.stage === 4 ? 'Watch the draft and leave your notes with the button at the top of your page.' : 'Notes come in once your draft has been sent.');
+      if (/contact|call|message|reach|available|away|weekend/.test(ql)) return (v.status === 'away' ? 'Magnus is away right now. ' : 'Magnus is available right now. ') + "You can message him Monday to Friday, 2pm to 7pm. Weekends are kept for editing and shooting.";
+      return 'Your project ' + (j.project || '') + ' is at step ' + j.stage + ' of 7, ' + st + ', and ' + where + '.' + (due ? ' The draft is due ' + due + '.' : '');
     }
     return { handle: handle, KEY: KEY };
   })();

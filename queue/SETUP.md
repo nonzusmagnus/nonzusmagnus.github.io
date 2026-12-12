@@ -41,3 +41,29 @@ Only jobs at stage 2 (In queue) or 3 (Editing) are in line, in the order you dra
 - Clients never see names, or how many jobs there are in total. The board shows 3 codes and then faded placeholder rows.
 - Passwords are kept in your private sheet so you can copy a client's login again from the admin page (copy button). Only someone with your admin key can see them. Use the key button to give a client a new password.
 - After 8 wrong passwords, that reference code is locked for 15 minutes.
+
+## Voice assistant (optional)
+
+Signed-in clients get a sound-wave button in the bottom-right corner. They can ask about their edit
+out loud or by typing, and hear the answer. It only knows that client's own job details,
+your Active / Away status and your contact hours. It can't change anything.
+
+It stays hidden until you switch it on:
+
+1. Get an API key: sign in at console.anthropic.com, then **API keys → Create key**.
+   Under **Billing → Limits**, set a monthly spend limit (for example €10).
+2. In Apps Script: **Project Settings → Script properties → Add script property**.
+   Name `ANTHROPIC_API_KEY`, value: your key. Never put the key in the website files or send it in a chat.
+3. Paste the new `Code.gs`, then **Deploy → Manage deployments → Edit → New version → Deploy**.
+   Google asks you to authorise again, because the script now connects to an outside service
+   (api.anthropic.com). Allow it.
+
+Limits (optional script properties):
+- `ASK_DAILY_LIMIT`: questions per client per day (default 15).
+- `ASK_ALL_DAILY_LIMIT`: questions per day across all clients (default 300).
+
+It uses Claude Haiku 5.5, about €0.0005 per question. Answers are read aloud with the voice built
+into the client's phone or browser, which is free. Voice questions need Chrome, Edge or Safari;
+on other browsers clients type instead.
+
+To switch it off again, delete the `ANTHROPIC_API_KEY` property.
