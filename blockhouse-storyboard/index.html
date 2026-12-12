@@ -1,0 +1,489 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<title>Blockhouse Is Back Shotboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: one film, night-dark board. Home tile -> scene tabs -> frame viewer + info panel, thumb strip below. Single dark look by choice (party at night, frames read best on black). */
+:root{
+  --ink:#0a0a0a; --panel:#141312; --line:#2a2826; --paper:#f3f1ea; --muted:#a39e94;
+  --ember:#c43b23; --ember-soft:rgba(196,59,35,.14); --done:#2e9e57; --frost:#9fb7d4; --gold:#d9a85b; --mag:#d46bb8;
+  --display:"Bebas Neue",Impact,"Arial Narrow",sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --label:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--ink);color:var(--paper)}
+body{font-family:var(--body);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.tab:focus-visible,.thumb:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.lbl{font-family:var(--label);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--muted)}
+
+/* Home */
+#home{padding-block:56px 64px;display:flex;flex-direction:column;gap:28px}
+#home h1{font-family:var(--display);font-weight:400;font-size:clamp(64px,13vw,150px);line-height:.88;margin:0;letter-spacing:.01em;text-wrap:balance}
+#home .sub{max-width:62ch;color:var(--muted);margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px}
+.facts div{display:flex;flex-direction:column}
+.facts b{font-family:var(--label);font-weight:600;font-size:17px;color:var(--paper);letter-spacing:.04em}
+.tile{display:grid;grid-template-columns:1.4fr 1fr;align-items:stretch;border:1px solid var(--line);background:var(--panel);padding:0;text-align:left;overflow:hidden;min-height:44px}
+.tile img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3;display:block}
+.tile .t{padding:24px;display:flex;flex-direction:column;gap:10px;justify-content:center;min-width:0}
+.tile .t strong{font-family:var(--display);font-weight:400;font-size:52px;line-height:.95}
+.tile .go{font-family:var(--label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ember)}
+.tile:hover{border-color:var(--ember)}
+.chain{font-family:var(--label);font-size:15px;letter-spacing:.06em;color:var(--muted)}
+.chain span{color:var(--paper)}
+.cast{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:center;border-top:1px solid var(--line);padding-top:24px}
+.cast img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border:1px solid var(--line)}
+.cast p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+@media (max-width:760px){.tile,.cast{grid-template-columns:1fr}}
+
+/* Board */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap;padding-block:6px}
+.back{background:none;border:1px solid var(--line);min-height:44px;padding:0 14px;font-family:var(--label);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.bar .title{font-family:var(--display);font-size:28px;line-height:1;flex:1;min-width:0}
+.bar .title small{font-family:var(--label);font-size:13px;letter-spacing:.12em;color:var(--muted);margin-left:8px}
+.count{font-family:var(--label);font-weight:600;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.count b{color:var(--done)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:14px;scrollbar-width:thin}
+.tab{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--line);background:none;font-family:var(--label);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:14px;display:flex;gap:8px;align-items:center}
+.tab .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.tab[aria-selected="true"] .n{color:#5a564f}
+.subhead{display:flex;flex-direction:column;gap:2px;padding-block:6px 18px}
+.subhead h2{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margin:0}
+.subhead p{margin:0;color:var(--muted);max-width:70ch}
+.viewer{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:760px){.viewer{grid-template-columns:1fr}}
+.frame{position:relative;background:#000;border:1px solid var(--line)}
+.frame img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;max-width:100%}
+.endcard{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;padding:24px;font-family:var(--display);font-size:clamp(32px,5vw,58px);line-height:1;letter-spacing:.02em;max-width:100%}
+.badge{position:absolute;top:12px;left:12px;background:rgba(10,10,10,.82);padding:4px 10px;font-family:var(--label);font-weight:700;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+.tc{position:absolute;top:12px;right:12px;background:rgba(10,10,10,.82);padding:4px 10px;font-family:var(--label);font-weight:600;letter-spacing:.08em;color:var(--frost)}
+.info{display:flex;flex-direction:column;gap:16px;min-width:0}
+.scene{font-family:var(--label);font-weight:700;letter-spacing:.16em;color:var(--ember);text-transform:uppercase;font-size:14px}
+.info h3{font-family:var(--display);font-weight:400;font-size:42px;line-height:.95;margin:0;padding-bottom:10px;border-bottom:4px solid var(--paper);text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.lens{background:var(--paper);color:var(--ink);font-family:var(--label);font-weight:700;letter-spacing:.06em;padding:5px 10px;font-size:15px}
+.rig{border:1px solid var(--paper);font-family:var(--label);font-weight:700;letter-spacing:.06em;padding:5px 10px;font-size:15px}
+.env{border:1px solid var(--line);font-family:var(--label);font-weight:600;letter-spacing:.1em;padding:5px 10px;font-size:14px}
+.env.ext{color:var(--frost);border-color:#3a4a5e}
+.env.int{color:var(--gold);border-color:#5e4a2c}
+.env.venue{color:var(--mag);border-color:#5e2c52}
+.env.card{color:var(--muted)}
+.dir{font-size:17px;line-height:1.55;margin:0}
+.notes{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+.notes dt{font-family:var(--label);font-weight:700;letter-spacing:.12em;color:var(--gold);font-size:13px;text-transform:uppercase;padding-top:2px}
+.notes dd{margin:0;color:#d8d4cb}
+.dlgs{display:flex;flex-direction:column;gap:8px}
+.dlg{background:var(--ember-soft);border-left:4px solid var(--ember);padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.dlg.vo{background:rgba(159,183,212,.1);border-left-color:var(--frost)}
+.dlg .who{font-family:var(--label);font-weight:700;letter-spacing:.16em;color:var(--ember);font-size:13px;text-transform:uppercase}
+.dlg.vo .who{color:var(--frost)}
+.dlg .par{font-style:italic;color:var(--muted);font-size:14px}
+.dlg .line{font-weight:700;font-size:19px;line-height:1.35}
+.trans{border:1px dashed var(--line);padding:10px 14px;font-family:var(--label);font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.trans b{color:var(--paper)}
+.donebtn{min-height:48px;border:1px solid var(--line);background:none;display:flex;align-items:center;gap:12px;padding:0 16px;font-family:var(--label);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.donebtn .box{width:22px;height:22px;border:2px solid var(--muted);display:grid;place-items:center}
+.donebtn[aria-pressed="true"]{border-color:var(--done);color:var(--done)}
+.donebtn[aria-pressed="true"] .box{background:var(--done);border-color:var(--done)}
+.donebtn[aria-pressed="true"] .box::after{content:"";width:6px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.nav{display:flex;gap:10px}
+.nav button{flex:1;min-height:48px;border:1px solid var(--line);background:none;font-family:var(--label);font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.nav button.next{background:var(--ember);border-color:var(--ember);color:#fff}
+.nav button:disabled{opacity:.35;cursor:default}
+.persist{font-size:13px;color:var(--muted)}
+.strip{display:flex;gap:10px;overflow-x:auto;padding-block:22px 48px}
+.thumb{flex:0 0 150px;position:relative;border:2px solid transparent;background:none;padding:0;text-align:left}
+.thumb img,.thumb .tcard{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.thumb .tcard{background:#000;display:grid;place-items:center;font-family:var(--display);font-size:20px;color:var(--paper)}
+.thumb span{display:block;font-family:var(--label);font-weight:600;font-size:13px;letter-spacing:.08em;color:var(--muted);padding:4px 2px}
+.thumb[aria-current="true"]{border-color:var(--ember)}
+.thumb.isdone img,.thumb.isdone .tcard{opacity:.4}
+.thumb.isdone::after{content:"✓";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--done);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+@media (prefers-reduced-motion:no-preference){.frame img{animation:fade .25s ease}@keyframes fade{from{opacity:.4}to{opacity:1}}}
+
+/* Call sheet */
+.tile.calltile{grid-template-columns:1fr;background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.tile.calltile .t strong{font-size:44px}
+.tile.calltile .count{color:#5a564f}
+.tile.calltile .go{color:var(--ember)}
+.tile.calltile:hover{border-color:var(--ember)}
+.cs{padding-block:28px 64px;display:flex;flex-direction:column;gap:36px}
+.cs h2{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margin:0 0 12px;padding-bottom:8px;border-bottom:4px solid var(--paper)}
+.cs .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+@media (max-width:760px){.cs .grid2{grid-template-columns:1fr}}
+.locbox{border:1px solid var(--line);background:var(--panel);padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.locbox b{font-family:var(--label);font-weight:700;font-size:22px;letter-spacing:.03em}
+.locbox .tbc{color:var(--gold)}
+.keytimes{display:flex;flex-wrap:wrap;gap:10px}
+.keytimes div{border:1px solid var(--line);padding:10px 16px;display:flex;flex-direction:column;min-width:110px}
+.keytimes div.hl{border-color:var(--ember);background:var(--ember-soft)}
+.keytimes b{font-family:var(--display);font-weight:400;font-size:36px;line-height:1;font-variant-numeric:tabular-nums}
+.sched{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.sched .row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sched .tm{font-family:var(--label);font-weight:700;font-size:17px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.sched .what b{display:block;font-weight:700}
+.sched .what span{color:var(--muted);font-size:15px}
+.sched .row.brk{background:rgba(217,168,91,.1)}
+.sched .row.brk .tm,.sched .row.brk .what b{color:var(--gold)}
+.sched .row.key .tm{color:var(--ember)}
+.ck{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.ck button{display:flex;align-items:center;gap:14px;min-height:48px;padding:8px 4px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.ck .box{flex:0 0 22px;width:22px;height:22px;border:2px solid var(--muted);display:grid;place-items:center}
+.ck .nm{flex:1;min-width:0}
+.ck .nm small{display:block;color:var(--muted);font-size:14px}
+.ck button[aria-pressed="true"] .box{background:var(--done);border-color:var(--done)}
+.ck button[aria-pressed="true"] .box::after{content:"";width:6px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ck button[aria-pressed="true"] .nm{color:var(--muted);text-decoration:line-through}
+.ck .grp{font-family:var(--label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--gold);padding:14px 0 4px}
+.cshead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cshead .count{font-size:15px}
+.dress{border:1px solid var(--line);background:var(--panel);padding:16px 20px;margin-bottom:18px;max-width:80ch}
+.dress p{margin:4px 0 0;color:#d8d4cb}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+@media (max-width:1000px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.grid4{grid-template-columns:1fr}}
+.grid4 h3{font-family:var(--display);font-weight:400;font-size:32px;line-height:1;margin:0 0 2px}
+.grid4 .role{color:var(--muted);font-size:14px;margin-bottom:6px;display:block}
+</style>
+
+<section id="home" class="wrap">
+  <div class="lbl">Blockhouse Dublin · Magnus Forever</div>
+  <h1>Blockhouse Is Back</h1>
+  <p class="sub">Promo film for the Blockhouse all-white New Year's Eve party. Humble freezes mid-call and thaws out, then the four of them change into white, pitch the night straight down the lens, and leave in the car. Shot entirely at the apartment. 21 frames generated from the script and the cast and apartment references.</p>
+  <div class="facts">
+    <div><span class="lbl">Runtime</span><b>About 45s</b></div>
+    <div><span class="lbl">Frame</span><b>4:3</b></div>
+    <div><span class="lbl">Lens kit</span><b>16 · 25 · 50mm</b></div>
+    <div><span class="lbl">Rig</span><b>Mostly tripod · 1 gimbal</b></div>
+    <div><span class="lbl">Shoot</span><b>Sun 29 or Mon 30 Nov (TBC)</b></div>
+    <div><span class="lbl">Cast</span><b>Humble · Jones · Timi · Hazel · Caller (V.O.)</b></div>
+  </div>
+  <button class="tile" id="open" type="button">
+    <img src="img/s1-03.jpg" alt="Jones and the Girl lean in to inspect a frozen Humble in the kitchen">
+    <span class="t"><strong>Open the board</strong><span id="homecount" class="count">0 / 22 shots done</span><span class="go">Start at shot 1 →</span></span>
+  </button>
+  <button class="tile calltile" id="openCall" type="button">
+    <span class="t"><strong>Call sheet</strong><span class="count">Meet 2:30 · Call 3:00 · Wrap 5:30</span><span id="kitcount" class="count"></span><span class="go">Location, schedule, dress code, props and kit →</span></span>
+  </button>
+  <div class="chain" id="chain"></div>
+  <div class="cast">
+    <img src="img/s0-01.jpg" alt="Timi in a pink zip hoodie and grey joggers beside Hazel with a copper bob in a cream jumper and black trousers">
+    <div><span class="lbl">Look reference · Timi and Hazel</span>
+      <p>Timi (left): dark wavy hair, pink zip hoodie, then a white satin slip dress. Hazel (right): copper bob, cream jumper, then a white strapless beaded dress. Shots 1.3 to 2.1 still show the earlier generated Girl; frames from 2.2 on use the real looks. From 2.2 to 3.10 the frames are in the new apartment; 1.1 to 2.1 still show the old one.</p></div>
+  </div>
+</section>
+
+<section id="call" hidden>
+  <div class="bar"><div class="wrap">
+    <button class="back" id="callBack" type="button">← Home</button>
+    <div class="title">Call sheet<small>Blockhouse Is Back</small></div>
+    <div class="count" id="callCount"></div>
+  </div></div>
+  <div class="wrap cs">
+    <div class="grid2">
+      <div>
+        <h2>Location</h2>
+        <div class="locbox"><span class="lbl">Apartment</span><b id="loc">Eircode D22 W8H2</b><a class="persist" style="color:var(--frost)" href="https://www.google.com/maps/search/?api=1&amp;query=D22%20W8H2" target="_blank" rel="noopener">Open in Google Maps →</a><span class="persist">Scenes 1 to 3 inside the apartment. Scene 4 on the street outside.</span></div>
+      </div>
+      <div>
+        <h2>Key times</h2>
+        <div class="keytimes">
+          <div><span class="lbl">Meet up</span><b>2:30</b></div>
+          <div class="hl"><span class="lbl">Call time</span><b>3:00</b></div>
+          <div><span class="lbl">Break</span><b>4:05</b></div>
+          <div><span class="lbl">Wrap</span><b>5:30</b></div>
+        </div>
+        <p class="persist" style="margin-top:10px">Shoot day: Sun 29 or Mon 30 Nov (TBC).</p>
+      </div>
+    </div>
+    <div>
+      <h2>Schedule</h2>
+      <div class="sched" id="sched"></div>
+    </div>
+    <div>
+      <div class="cshead"><h2>Dress code · what talent bring</h2><span class="count" id="talentCount"></span></div>
+      <div class="dress"><span class="lbl">Dress code</span>
+        <p>Arrive in your normal look, hair and make-up done. Bring your all-white look in a bag and change at the break. All white means all white: clean, bright white, no big logos, no cream mixed with bright white. If unsure, bring two options. Bring a white coat for the outside scene.</p></div>
+      <div class="grid4" id="talent"></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="cshead"><h2>Props &amp; merch</h2><span class="count" id="propCount"></span></div>
+        <div class="ck" id="props"></div>
+      </div>
+      <div>
+        <div class="cshead"><h2>Equipment</h2><span class="count" id="kitCount2"></span></div>
+        <div class="ck" id="kit"></div>
+      </div>
+    </div>
+    <p class="persist" id="kitPersist"></p>
+  </div>
+</section>
+
+<section id="board" hidden>
+  <div class="bar"><div class="wrap">
+    <button class="back" id="back" type="button">← Home</button>
+    <div class="title">Blockhouse Is Back<small>All-white · New Year's Eve</small></div>
+    <div class="count" id="count"></div>
+  </div></div>
+  <div class="wrap">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="subhead"><h2 id="subTitle"></h2><p id="subLog"></p></div>
+    <div class="viewer">
+      <div class="frame" id="frame"><img id="img" alt=""><div class="endcard" id="card" hidden></div><div class="badge" id="badge"></div><div class="tc" id="tc"></div></div>
+      <div class="info">
+        <div class="scene" id="sceneNo"></div>
+        <h3 id="sceneName"></h3>
+        <div class="chips" id="chips"></div>
+        <p class="dir" id="dir"></p>
+        <dl class="notes" id="notes"></dl>
+        <div class="dlgs" id="dlg"></div>
+        <div id="trans"></div>
+        <button class="donebtn" id="done" type="button" aria-pressed="false"><span class="box"></span><span>Mark shot done</span></button>
+        <div class="nav"><button id="prev" type="button">← Back</button><button id="next" class="next" type="button">Next →</button></div>
+        <div class="persist" id="persist"></div>
+      </div>
+    </div>
+    <div class="strip" id="strip"></div>
+  </div>
+</section>
+
+<script>
+const SUBJECTS = [
+  { name:"1 · Frozen", log:"Apartment, snowy evening. Humble is frozen solid mid-call. Timi and Jones find him.", frames:[
+    {id:"1.1", img:"s1-01", env:"int", rig:"Tripod", name:"Frozen close-up", lens:"50mm · close-up",
+     dir:"Humble's face, frozen solid. Frost on his lashes, brows and goatee. Eyes fixed, phone at his ear. Hold still and let the frost read.",
+     notes:[["Make-up","Frost on lashes, brows and beard. Glycerine and salt or fake snow powder."],["Note","Humble must not blink. Short take."]]},
+    {id:"1.2", img:"s1-02", env:"int", rig:"Tripod (or slow gimbal pull-out)", name:"Pull back", lens:"25mm · medium-wide",
+     dir:"Pull back: Humble stands frozen, facing left. Phone to his ear in his left hand, a cup in his right. Behind him, snow falls past the window.",
+     notes:[["VFX","Snow layer on the window if it isn't snowing on the day."]]},
+    {id:"1.3", img:"s1-03", env:"int", rig:"Tripod", name:"They lean in", lens:"25mm · three-shot",
+     dir:"Timi and Jones walk in from the right of frame and lean in to look at him.",
+     dlg:[["Timi","","Is he frozen?"],["Jones","","He's a cool guy."]]},
+    {id:"1.4", img:"s1-04", env:"int", rig:"Tripod", name:"The tap", lens:"50mm · insert",
+     dir:"Timi taps his shoulder. The ice cracks off.",
+     notes:[["Practical","Sugar-glass or ice-effect flakes on the shoulder; shoot high frame rate."],["VFX","Crack and shatter enhancement."]]}
+  ], trans:"Ice cracks, straight into the call"},
+  { name:"2 · The call", log:"Humble carries on the call like nothing happened. Both girls eavesdrop. The Caller is voice only.", frames:[
+    {id:"2.1", img:"s2-01", env:"int", rig:"Tripod", name:"Shake it off", lens:"25mm · medium",
+     dir:"Humble shivers, shakes off the cold, flakes flying, and carries on the call like nothing happened.",
+     notes:[["Practical","Toss fake snow off-frame on action."],["Continuity","Frame shows the earlier Girl look. On the day this is Timi in her pink hoodie, and the new grey kitchen."]]},
+    {id:"2.2", img:"s2-02", env:"int", rig:"Tripod", name:"The call", lens:"50mm · medium close-up",
+     dir:"Humble on the phone, relaxed and deadpan. Timi and Hazel stand in the background of the grey kitchen, eavesdropping.",
+     dlg:[["Caller","V.O.","Huh? Four months just to hear from you?"],["Humble","","Don't vex."],["Caller","V.O.","That's it?"],["Humble","","Nah, there's more. We've been curating something special for you."],["Caller","V.O.","Like what?"],["Humble","","New Year's Eve. All-white party."],["Caller","V.O., huffs","I can't even stay mad at you guys."]],
+     notes:[["Sound","Record the Caller wild or off-set so Humble has someone to react to."]]},
+    {id:"2.3", img:"s2-03", env:"int", rig:"Tripod", name:"That's how we come back", lens:"25mm · four-shot",
+     dir:"Humble hangs up, pleased with himself. Hazel folds her arms, eyebrow up. Humble grins back at her.",
+     dlg:[["Hazel","arms folded","Four months, and that's how you come back?"],["Humble","grins","That's how we come back."]],
+     notes:[["Story","Plants the payoff line: Blockhouse is back."]]}
+  ], trans:"Timi is sold"},
+  { name:"3 · Getting ready", log:"Everyone gets changed into white. Each person hands the pitch on to the next, straight down the lens, then the match cut.", frames:[
+    {id:"3.1", img:"s3-01", env:"int", rig:"Tripod", name:"Timi claps", lens:"50mm · medium close-up",
+     dir:"Timi claps her hands in glee. Hazel laughs beside her.",
+     dlg:[["Timi","","Ooh, all right!"]]},
+    {id:"3.2", img:"s3-02", env:"int", rig:"Tripod", name:"Jones, arms crossed", lens:"50mm · medium close-up",
+     dir:"Jones stands with his arms crossed, smiling.",
+     dlg:[["Jones","","Guess we better get ready then."]]},
+    {id:"3.3", img:"s3-03", env:"int", rig:"Tripod", name:"Humble: why now", lens:"50mm · medium close-up",
+     dir:"Dining area by the big windows. Humble buttons a white shirt, straight down the lens.",
+     dlg:[["Humble","buttoning a white shirt","Four months was long enough."]],
+     notes:[["Edit","Quick relay cuts from here to 3.7. Each line hands on to the next."]]},
+    {id:"3.4", img:"s3-04", env:"int", rig:"Tripod", name:"Jones: who it's for", lens:"50mm · medium close-up",
+     dir:"Corner by the front door, orange chair and floor lamp behind him. Jones puts on his white bucket hat, straight down the lens.",
+     dlg:[["Jones","white hat on","We've been building this for you."]]},
+    {id:"3.5", img:"s3-05", env:"int", rig:"Tripod", name:"Timi: when", lens:"50mm · over the shoulder, in the mirror",
+     dir:"Bedroom with the face print. Timi in her white dress puts in an earring, talking to the lens through a full-length mirror.",
+     dlg:[["Timi","earrings in, in the mirror","New Year's Eve. Last party of the year."]],
+     notes:[["Camera","Hide the camera's reflection. Shoot at an angle to the mirror."]]},
+    {id:"3.6", img:"s3-06", env:"int", rig:"Tripod", name:"Jones: what", lens:"25mm · medium-wide",
+     dir:"Living room. Jones spins round to camera with the reveal. The girls get ready behind him.",
+     dlg:[["Jones","turns back to camera","And guess what? It's an all-white party."]]},
+    {id:"3.7", img:"s3-07", env:"int", rig:"Tripod", name:"Hazel: the call to action", lens:"50mm · low angle",
+     dir:"On the edge of the grey chaise sofa. Hazel fastens her white heel, then looks up straight down the lens.",
+     dlg:[["Hazel","heels on, looking up","So come dressed for it."]],
+     notes:[["Edit","Her line hands straight into the before and after."]]},
+    {id:"3.8", img:"s3-08", env:"int", rig:"Tripod · locked off", name:"Before", lens:"16mm · wide, centred",
+     dir:"Living room. All four side by side on the rug in front of the grey sofa, in their normal clothes. Timi, Humble, Jones, Hazel.",
+     notes:[["Camera","Do not touch the tripod between 3.8 and 3.9. Mark feet with tape."]]},
+    {id:"3.9", img:"s3-09", env:"int", rig:"Tripod · locked off", name:"After (match cut)", lens:"16mm · same frame",
+     dir:"Match cut: same frame, now all four fully dressed in white.",
+     notes:[["Continuity","Same marks, same poses, same expressions. Only the outfits change."]]},
+    {id:"3.10", img:"s3-10", env:"int", rig:"Tripod", name:"Blockhouse is back", lens:"25mm · four-shot",
+     dir:"All four break into smiles, straight down the lens.",
+     dlg:[["All four","","Blockhouse is back. See you there."]]}
+  ], trans:"Out the front door"},
+  { name:"4 · The car", log:"Outside, night, snow falling. All four in white, into the car. The film ends on the car pulling away.", frames:[
+    {id:"4.1", img:"s4-01", env:"ext", rig:"Gimbal", name:"Out the door", lens:"16mm · wide",
+     dir:"Outside, night, snow falling. All four walk out in their whites towards the waiting car.",
+     notes:[["VFX","Falling snow if needed."],["Wardrobe","White coats over the party looks."]]},
+    {id:"4.2", img:"s4-02", env:"ext", rig:"Tripod", name:"The car pulls off", lens:"25mm · wide, across the street",
+     dir:"Hazel is last in, glancing back at the lens with a smile. The door shuts and the car pulls away into the snow.",
+     notes:[["Edit","Final image. Hold on the tail lights, then cut to the end card."]]},
+    {id:"End", card:"31.12.26 · All white · Tickets in bio", env:"card", rig:"Post", name:"End card", lens:"End card",
+     dir:"End card on black.",
+     notes:[["On screen","31.12.26 · All white · Tickets in bio"]]}
+  ]}
+];
+const FLAT = SUBJECTS.flatMap((s,si)=>s.frames.map((f,fi)=>({...f,si,fi})));
+const TOTAL = FLAT.length;
+const key = (si,fi)=>`bh2_${si}_${fi}`;
+let state = {si:0, fi:0};
+let done = new Set();
+let db = null;
+const $ = id=>document.getElementById(id);
+
+function loadLocal(){ try{ const v=JSON.parse(localStorage.getItem("bh2Done")||"[]"); done=new Set(v);}catch(e){} }
+function saveLocal(){ try{ localStorage.setItem("bh2Done",JSON.stringify([...done])); }catch(e){} }
+loadLocal();
+$("persist").textContent = "Saved on this device only.";
+
+function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+
+function renderCounts(){
+  const n = done.size;
+  $("count").innerHTML = `<b>${n}</b> / ${TOTAL} shots done`;
+  $("homecount").textContent = `${n} / ${TOTAL} shots done`;
+}
+function renderTabs(){
+  $("tabs").innerHTML = SUBJECTS.map((s,si)=>{
+    const d = s.frames.filter((_,fi)=>done.has(key(si,fi))).length;
+    return `<button class="tab" role="tab" type="button" data-si="${si}" aria-selected="${si===state.si}">${esc(s.name)}<span class="n">${d}/${s.frames.length}</span></button>`;
+  }).join("");
+}
+function render(){
+  const s = SUBJECTS[state.si], f = s.frames[state.fi], k = key(state.si,state.fi);
+  const globalIdx = FLAT.findIndex(x=>x.si===state.si&&x.fi===state.fi);
+  renderTabs(); renderCounts();
+  $("subTitle").textContent = s.name; $("subLog").textContent = s.log;
+  if(f.card){ $("img").hidden=true; $("card").hidden=false; $("card").textContent=f.card; }
+  else { $("card").hidden=true; $("img").hidden=false; $("img").src=`img/${f.img}.jpg`; $("img").alt=`Shot ${f.id}: ${f.name}`; }
+  $("badge").textContent = `${state.fi+1} / ${s.frames.length}`;
+  $("tc").textContent = f.rig;
+  $("sceneNo").textContent = `Shot ${f.id}`;
+  $("sceneName").textContent = f.name;
+  const envTxt = {ext:"EXT · Street, night", int:"INT · Apartment", venue:"INT · Venue", card:"Card"}[f.env];
+  $("chips").innerHTML = `<span class="lens">${esc(f.lens)}</span><span class="rig">${esc(f.rig)}</span><span class="env ${f.env}">${envTxt}</span>`;
+  $("dir").textContent = f.dir;
+  $("notes").innerHTML = (f.notes||[]).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
+  $("dlg").innerHTML = (f.dlg||[]).map(([w,p,l])=>`<div class="dlg${/V\.O\./.test(p)?" vo":""}"><span class="who">${esc(w)}</span>${p?`<span class="par">(${esc(p)})</span>`:""}<span class="line">“${esc(l)}”</span></div>`).join("");
+  const last = state.fi===s.frames.length-1;
+  $("trans").innerHTML = last && s.trans ? `<div class="trans">Transition: <b>${esc(s.trans)} →</b></div>` : "";
+  $("done").setAttribute("aria-pressed", done.has(k));
+  $("prev").disabled = globalIdx===0;
+  $("next").disabled = globalIdx===TOTAL-1;
+  $("next").textContent = last && state.si<SUBJECTS.length-1 ? `${SUBJECTS[state.si+1].name.replace(/^\d+ · /,"")} →` : "Next →";
+  $("strip").innerHTML = s.frames.map((fr,fi)=>`<button class="thumb${done.has(key(state.si,fi))?" isdone":""}" type="button" data-fi="${fi}" aria-current="${fi===state.fi}">${fr.card?`<div class="tcard">End card</div>`:`<img src="img/${fr.img}.jpg" alt="">`}<span>Shot ${fr.id}</span></button>`).join("");
+}
+function go(delta){
+  let i = FLAT.findIndex(x=>x.si===state.si&&x.fi===state.fi)+delta;
+  if(i<0||i>=TOTAL) return;
+  state = {si:FLAT[i].si, fi:FLAT[i].fi}; render();
+}
+$("chain").innerHTML = "Order: " + SUBJECTS.map(s=>`<span>${esc(s.name)}</span>`).join(" → ");
+$("open").onclick = ()=>{ $("home").hidden=true; $("board").hidden=false; render(); window.scrollTo(0,0); };
+$("back").onclick = ()=>{ $("board").hidden=true; $("home").hidden=false; renderCounts(); };
+$("prev").onclick = ()=>go(-1);
+$("next").onclick = ()=>go(1);
+$("tabs").onclick = e=>{ const b=e.target.closest(".tab"); if(!b) return; state={si:+b.dataset.si, fi:0}; render(); };
+$("strip").onclick = e=>{ const b=e.target.closest(".thumb"); if(!b) return; state.fi=+b.dataset.fi; render(); };
+$("done").onclick = async ()=>{
+  const k = key(state.si,state.fi), on = !done.has(k);
+  if(on) done.add(k); else done.delete(k);
+  saveLocal(); render();
+  if(db){ try{ const ref=db.collection("done").doc(k); if(on) await ref.set({done:true}); else await ref.delete(); }catch(e){ $("persist").textContent="Couldn't save to the shared board. Saved on this device only."; } }
+};
+document.addEventListener("keydown", e=>{
+  if($("board").hidden) return;
+  if(e.key==="ArrowRight") go(1); else if(e.key==="ArrowLeft") go(-1);
+});
+
+// ---- Call sheet ----
+const SCHEDULE = [
+  {t:"2:30", w:"Meet up", d:"Everyone at the apartment. Unload kit, tidy and dress the rooms.", cls:"key"},
+  {t:"3:00", w:"Call time", d:"Cameras up in the kitchen. Frost make-up on Humble.", cls:"key"},
+  {t:"3:15 – 3:45", w:"Scenes 1 and 2 · Kitchen", d:"1.1 – 2.3: frozen close-up, pull back, lean in, the tap, the call, the hang-up. Normal clothes."},
+  {t:"3:45 – 4:05", w:"3.1, 3.2 · Kitchen, then 3.8 Before · Living room", d:"Last shots in normal clothes. Lock the tripod for 3.8 and tape everyone's marks."},
+  {t:"4:05 – 4:20", w:"Break · change into white", d:"Everyone changes into the all-white looks. Do not touch the 3.8 tripod.", cls:"brk"},
+  {t:"4:20 – 4:30", w:"3.9 After, 3.10 · Living room", d:"Same marks, same frame for the match cut, then the four-shot."},
+  {t:"4:30 – 5:00", w:"The relay · 3.3 – 3.7", d:"3.6 and 3.7 living room, 3.3 dining area, 3.4 front door corner, 3.5 mirror."},
+  {t:"5:00 – 5:20", w:"Scene 4 · Outside", d:"4.1 out the door (gimbal), 4.2 car pulls off."},
+  {t:"5:30", w:"Wrap", d:"Pack down, reset the apartment.", cls:"key"}
+];
+const TALENT = [
+  ["Timi", "Girl 1", [["Normal look","Pink zip hoodie, white tank top, grey joggers, white trainers"],["White look","White satin slip dress"],["White heels",""],["Earrings","Gold hoops, plus a spare pair to put in on camera (3.5)"],["Gold jewellery","Thin chain, bracelet"],["Hair and make-up done","Dark waves, winged liner"],["White coat","For Scene 4"]]],
+  ["Hazel", "Girl 2", [["Normal look","Oversized cream knit jumper, black wide-leg trousers, white trainers"],["White look","White strapless beaded dress"],["White ankle-strap heels","She fastens them on camera (3.7)"],["Gold cross necklace",""],["Hair and make-up done","Copper bob styled"],["White coat","For Scene 4"]]],
+  ["Humble", "Lead", [["Normal look","Navy pinstripe button-down, white tee, light-wash baggy jeans, white trainers"],["White look","Crisp white button-down (buttoned on camera, 3.3), white tee, white trousers, white trainers"],["Stud earrings",""],["Arrive for 3:00 make-up","Frost on lashes, brows and beard"],["White coat","For Scene 4"]]],
+  ["Jones", "Lead", [["Normal look","Yellow bucket hat, dark olive tee, black crossbody bag, dark trousers, white trainers"],["White look","White overshirt, white tee, white trousers, white trainers"],["White bucket hat","Put on camera (3.4)"],["Gold bracelet",""],["White coat","For Scene 4"]]]
+];
+const PROPS = [
+  ["Scenes 1 and 2", [["Phone","Humble's, for the call"],["Mug","Humble holds it in 1.2 and 2.2. Use a branded cup"],["Frost make-up","Glycerine, salt or snow powder for lashes, brows, beard"],["Ice flakes","Sugar-glass or ice-effect flakes for the tap"],["Fake snow","To toss on the shake-off in 2.1"]]],
+  ["Merch and branding", [["Branded cups","Use one as Humble's mug in Scenes 1 and 2"],["Branded stickers","Dress into the background of the getting-ready shots"],["Branded hats","On a hook or the sofa in the background"],["Event flyer or poster","Set dressing, e.g. on the wall or coffee table"],["Tickets or wristbands","Optional: in a hand or pocket for Scene 4"],["Blockhouse logo files","For the end card"]]],
+  ["Set", [["Full-length mirror","For 3.5 (none in the room photos)"],["Candles and warm lamps","Practicals in every room"],["Tape","To mark feet for 3.8 and 3.9"],["Spare white clothes","Back-up white tees and socks"],["Steamer or iron","For the white looks"],["Lint roller","White shows everything"],["The car","Waiting outside for Scene 4"]]]
+];
+const KIT = [
+  ["Camera", [["Camera body",""],["16mm lens",""],["25mm lens",""],["50mm lens",""],["Tripod",""],["Gimbal","For 4.1"],["Batteries, charged",""],["Memory cards, cleared",""],["Monitor",""]]],
+  ["Light", [["Key light and stand",""],["Soft box or diffusion",""],["Reflector or bounce",""],["Spare bulbs for practicals",""]]],
+  ["Sound", [["Mic and recorder",""],["Headphones",""],["Caller's lines recorded","Off-set, for Humble to react to"]]],
+  ["Grip", [["Gaffer tape",""],["Extension leads",""],["Sandbags",""]]]
+];
+let kitDone = new Set();
+function kkey(t,g,i){ return `cs_${t}_${g}_${i}`; }
+try{ kitDone = new Set(JSON.parse(localStorage.getItem("bh2Kit")||"[]")); }catch(e){}
+function saveKit(){ try{ localStorage.setItem("bh2Kit",JSON.stringify([...kitDone])); }catch(e){} }
+const nItems = L=>L.reduce((a,[,it])=>a+it.length,0);
+function ckList(L,t){
+  return L.map(([g,it],gi)=>`<div class="grp">${esc(g)}</div>`+it.map(([n,s],i)=>{ const k=kkey(t,gi,i);
+    return `<button type="button" data-k="${k}" aria-pressed="${kitDone.has(k)}"><span class="box"></span><span class="nm">${esc(n)}${s?`<small>${esc(s)}</small>`:""}</span></button>`; }).join("")).join("");
+}
+function countIn(L,t){ let n=0; L.forEach(([,it],gi)=>it.forEach((_,i)=>{ if(kitDone.has(kkey(t,gi,i))) n++; })); return n; }
+function renderCall(){
+  $("sched").innerHTML = SCHEDULE.map(r=>`<div class="row ${r.cls||""}"><div class="tm">${esc(r.t)}</div><div class="what"><b>${esc(r.w)}</b><span>${esc(r.d)}</span></div></div>`).join("");
+  $("talent").innerHTML = TALENT.map(([n,r,it],gi)=>`<div><h3>${esc(n)}</h3><span class="role">${esc(r)}</span><div class="ck">`+it.map(([a,s],i)=>{ const k=kkey("t",gi,i); return `<button type="button" data-k="${k}" aria-pressed="${kitDone.has(k)}"><span class="box"></span><span class="nm">${esc(a)}${s?`<small>${esc(s)}</small>`:""}</span></button>`; }).join("")+`</div></div>`).join("");
+  $("props").innerHTML = ckList(PROPS,"p");
+  $("kit").innerHTML = ckList(KIT,"e");
+  renderKitCounts();
+}
+function renderKitCounts(){
+  const T=TALENT.map(([,,it])=>["",it]); const tt=countIn(T,"t"), nt=nItems(T);
+  $("talentCount").innerHTML = `<b>${tt}</b> / ${nt}`;
+  const p=countIn(PROPS,"p")+tt, e=countIn(KIT,"e"), np=nItems(PROPS)+nt, ne=nItems(KIT);
+  $("propCount").innerHTML = `<b>${p-tt}</b> / ${np-nt}`;
+  $("kitCount2").innerHTML = `<b>${e}</b> / ${ne}`;
+  $("callCount").innerHTML = `<b>${p+e}</b> / ${np+ne} packed`;
+  $("kitcount").textContent = `${p+e} / ${np+ne} items ticked`;
+}
+async function toggleKit(e){
+  const b=e.target.closest("button[data-k]"); if(!b) return;
+  const k=b.dataset.k, on=!kitDone.has(k);
+  if(on) kitDone.add(k); else kitDone.delete(k);
+  saveKit(); b.setAttribute("aria-pressed",on); renderKitCounts();
+  if(db){ try{ const ref=db.collection("done").doc(k); if(on) await ref.set({done:true}); else await ref.delete(); }catch(err){ $("kitPersist").textContent="Couldn't save to the shared board. Saved on this device only."; } }
+}
+$("props").onclick = toggleKit; $("talent").onclick = toggleKit; $("kit").onclick = toggleKit;
+$("kitPersist").textContent = "Ticks saved on this device only.";
+$("openCall").onclick = ()=>{ $("home").hidden=true; $("call").hidden=false; renderCall(); window.scrollTo(0,0); };
+$("callBack").onclick = ()=>{ $("call").hidden=true; $("home").hidden=false; renderKitCounts(); };
+renderCall();
+renderCounts();
+
+(async ()=>{
+  try{
+    db = await window.claude?.use?.("db");
+    if(!db) return;
+    db.collection("done").onSnapshot(snap=>{
+      const ids = snap.docs.map(d=>d.id); done = new Set(ids.filter(id=>id.startsWith("bh2_"))); kitDone = new Set(ids.filter(id=>id.startsWith("cs_"))); saveKit(); $("kitPersist").textContent = "Ticks are shared with everyone on this board."; if(!$("call").hidden) renderCall(); else renderKitCounts();
+      saveLocal();
+      $("persist").textContent = "Ticks are shared with everyone on this board.";
+      if(!$("board").hidden) render(); else renderCounts();
+    }, ()=>{ $("persist").textContent = "Saved on this device only."; });
+  }catch(e){}
+})();
+</script>
+</body></html>
